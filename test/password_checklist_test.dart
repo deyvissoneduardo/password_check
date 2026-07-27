@@ -55,23 +55,19 @@ void main() {
       expect(find.byType(Checkbox), findsNWidgets(6));
     });
 
-    testWidgets('onValidationChanged recebe false para senha vazia',
-        (tester) async {
+    testWidgets('onValidationChanged recebe false para senha vazia', (
+      tester,
+    ) async {
       bool? received;
-      await pumpChecklist(
-        tester,
-        onValidationChanged: (v) => received = v,
-      );
+      await pumpChecklist(tester, onValidationChanged: (v) => received = v);
       expect(received, isFalse);
     });
 
-    testWidgets('onValidationChanged recebe true para senha válida',
-        (tester) async {
+    testWidgets('onValidationChanged recebe true para senha válida', (
+      tester,
+    ) async {
       bool? received;
-      await pumpChecklist(
-        tester,
-        onValidationChanged: (v) => received = v,
-      );
+      await pumpChecklist(tester, onValidationChanged: (v) => received = v);
       controller.text = 'Senha123!';
       await tester.pump();
       expect(received, isTrue);
@@ -121,7 +117,9 @@ void main() {
       expect(find.text('Deve conter uma letra minúscula'), findsOneWidget);
     });
 
-    testWidgets('checkOnlyNumbers rejeita senha apenas números', (tester) async {
+    testWidgets('checkOnlyNumbers rejeita senha apenas números', (
+      tester,
+    ) async {
       bool? received;
       await pumpChecklist(
         tester,
@@ -222,9 +220,8 @@ void main() {
             body: PasswordChecklist(
               controller: controller,
               onValidationChanged: (_) {},
-              itemBuilder: (item) => ListTile(
-                title: Text('Custom: ${item.message}'),
-              ),
+              itemBuilder: (item) =>
+                  ListTile(title: Text('Custom: ${item.message}')),
             ),
           ),
         ),
@@ -241,6 +238,370 @@ void main() {
         controller.text = 'x';
       });
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('preserva_api_publica_2x', (tester) async {
+      final oldController = controller;
+      final newController = TextEditingController(text: '@');
+      addTearDown(newController.dispose);
+      final events = <bool>[];
+      var activeController = oldController;
+      var minCharacters = 8;
+      var specialCharactersRegex = RegExp(r'[!]');
+      var builtItems = 0;
+      late StateSetter rebuild;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return PasswordChecklist(
+                  controller: activeController,
+                  onValidationChanged: events.add,
+                  checkEightCharacters: true,
+                  checkSpecialCharacter: true,
+                  checkNumber: false,
+                  checkUppercase: false,
+                  checkLowercase: false,
+                  checkOnlyNumbers: false,
+                  minCharacters: minCharacters,
+                  specialCharactersRegex: specialCharactersRegex,
+                  validColor: Colors.blue,
+                  invalidColor: Colors.orange,
+                  eightCharactersMessage: 'Comprimento público',
+                  specialCharacterMessage: 'Regex público',
+                  customIconBuilder: (ruleId, isValid) => Icon(
+                    isValid ? Icons.check : Icons.close,
+                    key: ValueKey('$ruleId-$isValid'),
+                  ),
+                  itemSpacing: 4,
+                  validTextStyle: const TextStyle(fontWeight: FontWeight.w600),
+                  invalidTextStyle: const TextStyle(
+                    fontWeight: FontWeight.w300,
+                  ),
+                  padding: const EdgeInsets.all(2),
+                  margin: const EdgeInsets.all(3),
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  ruleOrder: const [
+                    PasswordRuleType.specialCharacter,
+                    PasswordRuleType.minCharacters,
+                  ],
+                  itemBuilder: (PasswordRuleItem item) {
+                    builtItems++;
+                    return Row(
+                      children: [
+                        Text(item.ruleId),
+                        Text('${item.isValid}'),
+                        Text(item.message),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(events, [false]);
+      expect(find.text(PasswordRuleType.specialCharacter.name), findsOneWidget);
+      expect(find.text('true'), findsNothing);
+
+      rebuild(() {
+        activeController = newController;
+      });
+      await tester.pump();
+
+      expect(events, [false]);
+      expect(find.text('true'), findsNothing);
+
+      rebuild(() {
+        minCharacters = 1;
+        specialCharactersRegex = RegExp(r'[@]');
+      });
+      await tester.pump();
+
+      expect(events, [false, true]);
+      expect(find.text('true'), findsNWidgets(2));
+
+      final builtItemsAfterReconfiguration = builtItems;
+      oldController.text = 'Senha123!';
+      await tester.pump();
+      expect(events, [false, true]);
+      expect(find.text('true'), findsNWidgets(2));
+      expect(builtItems, builtItemsAfterReconfiguration);
+
+      newController.text = 'x';
+      await tester.pump();
+      expect(events, [false, true, false]);
+      expect(find.text('true'), findsOneWidget);
+    });
+
+    testWidgets('atualiza_regra_sem_callback_redundante', (tester) async {
+      controller.text = 'senha';
+      final events = <bool>[];
+
+      await pumpChecklist(tester, onValidationChanged: events.add);
+      Checkbox numberCheckbox() => tester.widget<Checkbox>(
+        find.descendant(
+          of: find.widgetWithText(Row, PasswordChecklistMessages.number),
+          matching: find.byType(Checkbox),
+        ),
+      );
+
+      expect(events, [false]);
+      expect(numberCheckbox().value, isFalse);
+
+      controller.text = 'senha1';
+      await tester.pump();
+
+      expect(numberCheckbox().value, isTrue);
+      expect(events, [false]);
+    });
+
+    testWidgets('emite_inicial_e_transicoes_globais', (tester) async {
+      final events = <bool>[];
+      await pumpChecklist(tester, onValidationChanged: events.add);
+
+      expect(events, [false]);
+
+      controller.text = 'senha1';
+      await tester.pump();
+      expect(events, [false]);
+
+      controller.text = 'Senha123!';
+      await tester.pump();
+      expect(events, [false, true]);
+
+      controller.text = 'Senha123!x';
+      await tester.pump();
+      expect(events, [false, true]);
+
+      controller.text = 'senha123!';
+      await tester.pump();
+      expect(events, [false, true, false]);
+    });
+
+    testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
+      controller.text = 'senha1';
+
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              brightness: brightness,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: Colors.purple,
+                brightness: brightness,
+              ),
+            ),
+            home: Scaffold(
+              body: PasswordChecklist(
+                controller: controller,
+                onValidationChanged: (_) {},
+                checkEightCharacters: false,
+                checkSpecialCharacter: false,
+                checkNumber: true,
+                checkUppercase: true,
+                checkLowercase: false,
+              ),
+            ),
+          ),
+        );
+
+        final validText = tester.widget<Text>(
+          find.text(PasswordChecklistMessages.number),
+        );
+        final invalidText = tester.widget<Text>(
+          find.text(PasswordChecklistMessages.uppercase),
+        );
+        final checkboxes = tester.widgetList<Checkbox>(find.byType(Checkbox));
+
+        expect(validText.style?.color, Colors.green);
+        expect(validText.style?.fontWeight, FontWeight.bold);
+        expect(invalidText.style?.color, Colors.red);
+        expect(invalidText.style?.fontWeight, isNull);
+        expect(checkboxes.map((checkbox) => checkbox.side), [
+          const BorderSide(color: Colors.green),
+          const BorderSide(color: Colors.red),
+        ]);
+      }
+    });
+
+    testWidgets('personalizacoes_prevalecem', (tester) async {
+      controller.text = '1';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkNumber: true,
+              checkUppercase: true,
+              checkLowercase: false,
+              validColor: Colors.blue,
+              invalidColor: Colors.orange,
+              validTextStyle: const TextStyle(
+                color: Colors.indigo,
+                fontStyle: FontStyle.italic,
+              ),
+              invalidTextStyle: const TextStyle(
+                color: Colors.brown,
+                decoration: TextDecoration.underline,
+              ),
+              customIcon: const Icon(Icons.star, key: ValueKey('fallback')),
+              customIconBuilder: (ruleId, isValid) =>
+                  ruleId == PasswordRuleType.number.name
+                  ? const Icon(Icons.bolt, key: ValueKey('builder'))
+                  : null,
+            ),
+          ),
+        ),
+      );
+
+      final validText = tester.widget<Text>(
+        find.text(PasswordChecklistMessages.number),
+      );
+      final invalidText = tester.widget<Text>(
+        find.text(PasswordChecklistMessages.uppercase),
+      );
+      expect(
+        validText.style,
+        const TextStyle(color: Colors.indigo, fontStyle: FontStyle.italic),
+      );
+      expect(
+        invalidText.style,
+        const TextStyle(
+          color: Colors.brown,
+          decoration: TextDecoration.underline,
+        ),
+      );
+      expect(find.byKey(const ValueKey('builder')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fallback')), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkNumber: true,
+              checkUppercase: false,
+              checkLowercase: false,
+              customIcon: const Icon(Icons.star, key: ValueKey('ignored')),
+              customIconBuilder: (_, _) =>
+                  const Icon(Icons.bolt, key: ValueKey('also-ignored')),
+              itemBuilder: (item) => Text(
+                'Custom: ${item.ruleId}:${item.isValid}:${item.message}',
+                key: const ValueKey('custom-item'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('custom-item')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ignored')), findsNothing);
+      expect(find.byKey(const ValueKey('also-ignored')), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('suporta_texto_ampliado', (tester) async {
+      // SUT_IS_CORRECT_BECAUSE: o contrato restringe a largura a 320 px,
+      // sem impor uma altura que corte verticalmente as seis mensagens.
+      tester.view.physicalSize = const Size(320, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const messages = [
+        'Deve conter pelo menos oito caracteres para continuar',
+        'Deve conter um caractere especial para continuar',
+        'Deve conter um número para continuar',
+        'Deve conter uma letra maiúscula para continuar',
+        'Deve conter uma letra minúscula para continuar',
+        'Não deve conter apenas números para continuar',
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: PasswordChecklist(
+                controller: controller,
+                onValidationChanged: (_) {},
+                checkOnlyNumbers: true,
+                eightCharactersMessage: messages[0],
+                specialCharacterMessage: messages[1],
+                numberMessage: messages[2],
+                uppercaseMessage: messages[3],
+                lowercaseMessage: messages[4],
+                onlyNumbersMessage: messages[5],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      for (final message in messages) {
+        expect(find.text(message), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('expoe_item_semantico_unificado', (tester) async {
+      final semantics = tester.ensureSemantics();
+      controller.text = 'senha1';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkNumber: true,
+              checkUppercase: true,
+              checkLowercase: false,
+            ),
+          ),
+        ),
+      );
+
+      final numberNode = tester.getSemantics(
+        find.bySemanticsLabel(PasswordChecklistMessages.number),
+      );
+      final uppercaseNode = tester.getSemantics(
+        find.bySemanticsLabel(PasswordChecklistMessages.uppercase),
+      );
+      expect(
+        numberNode,
+        matchesSemantics(
+          label: PasswordChecklistMessages.number,
+          hasCheckedState: true,
+          isChecked: true,
+          hasEnabledState: true,
+        ),
+      );
+      expect(
+        uppercaseNode,
+        matchesSemantics(
+          label: PasswordChecklistMessages.uppercase,
+          hasCheckedState: true,
+          hasEnabledState: true,
+        ),
+      );
+      semantics.dispose();
     });
   });
 }

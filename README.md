@@ -65,7 +65,41 @@ PasswordChecklist(
 
 ## Compatibilidade com 1.x
 
-A versão 2.0.0 é retrocompatível com 1.x. Parâmetros existentes mantêm o mesmo comportamento. Novos parâmetros são opcionais com defaults sensatos.
+A linha 2.x permanece retrocompatível com 1.x: parâmetros existentes mantêm o
+mesmo comportamento e as extensões continuam opcionais. A versão 2.1.0 requer
+Flutter 3.41 ou superior e Dart 3.11 ou superior, sem migração obrigatória da
+API do widget.
+
+## Callback e atualização
+
+`onValidationChanged` é chamado exatamente uma vez na montagem com a validade
+inicial, estabelecendo a baseline do componente. Depois disso, todas as regras
+visuais continuam sendo recalculadas a cada edição, mas o callback só é emitido
+quando a validade global muda. A troca do `controller` ou da configuração de
+regras também recalcula o estado e respeita essa deduplicação.
+
+## Defaults visuais e precedência
+
+Os defaults 2.x são literais e independem do `ThemeData`: regra válida usa
+`Colors.green` e texto em bold; regra inválida usa `Colors.red` e texto normal.
+Para garantir contraste no fundo do seu aplicativo, forneça `validColor`,
+`invalidColor`, `validTextStyle` e `invalidTextStyle`.
+
+A precedência de customização é:
+
+1. `itemBuilder` substitui todo o layout padrão;
+2. sem `itemBuilder`, `customIconBuilder` prevalece sobre `customIcon`;
+3. sem ícone customizado aplicável, o componente usa `Checkbox`.
+
+## Acessibilidade
+
+No layout padrão, cada `Checkbox` e sua mensagem são agrupados em um único nó
+semântico, que comunica o texto e o estado marcado/desmarcado. O texto permite
+quebra de linha e suporta escala 2.0 em viewports estreitos.
+
+Ao usar `customIcon`, `customIconBuilder` ou `itemBuilder`, o consumidor deve
+garantir contraste adequado e fornecer a semântica correspondente ao conteúdo
+substituído. Em especial, `itemBuilder` não recebe semântica automática.
 
 ## Exemplos de customização
 

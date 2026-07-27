@@ -145,13 +145,13 @@ class PasswordChecklist extends StatefulWidget {
 
   /// Ordem padrão das regras.
   static List<PasswordRuleType> get defaultRuleOrder => [
-        PasswordRuleType.minCharacters,
-        PasswordRuleType.specialCharacter,
-        PasswordRuleType.number,
-        PasswordRuleType.uppercase,
-        PasswordRuleType.lowercase,
-        PasswordRuleType.notOnlyNumbers,
-      ];
+    PasswordRuleType.minCharacters,
+    PasswordRuleType.specialCharacter,
+    PasswordRuleType.number,
+    PasswordRuleType.uppercase,
+    PasswordRuleType.lowercase,
+    PasswordRuleType.notOnlyNumbers,
+  ];
 
   @override
   State<PasswordChecklist> createState() => _PasswordChecklistState();
@@ -164,6 +164,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   bool _hasUppercase = false;
   bool _hasLowercase = false;
   bool _isOnlyNumbers = false;
+  bool? _lastIsValid;
 
   RegExp get _specialRegex =>
       widget.specialCharactersRegex ??
@@ -173,33 +174,39 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   void initState() {
     super.initState();
     widget.controller.addListener(_checkPassword);
-    _checkPassword();
+    final isValid = _calculateValidation();
+    _lastIsValid = isValid;
+    widget.onValidationChanged(isValid);
   }
 
   void _checkPassword() {
+    late final bool isValid;
+    setState(() {
+      isValid = _calculateValidation();
+    });
+
+    if (isValid != _lastIsValid) {
+      _lastIsValid = isValid;
+      widget.onValidationChanged(isValid);
+    }
+  }
+
+  bool _calculateValidation() {
     final password = widget.controller.text;
 
-    setState(() {
-      if (widget.checkEightCharacters) {
-        _hasMinCharacters = password.length >= widget.minCharacters;
-      }
-      if (widget.checkSpecialCharacter) {
-        _hasSpecialCharacter = _specialRegex.hasMatch(password);
-      }
-      if (widget.checkNumber) {
-        _hasNumber = RegExp(r'\d').hasMatch(password);
-      }
-      if (widget.checkUppercase) {
-        _hasUppercase = RegExp(r'[A-Z]').hasMatch(password);
-      }
-      if (widget.checkLowercase) {
-        _hasLowercase = RegExp(r'[a-z]').hasMatch(password);
-      }
-      if (widget.checkOnlyNumbers) {
-        _isOnlyNumbers =
-            password.isNotEmpty && RegExp(r'^\d+$').hasMatch(password);
-      }
-    });
+    _hasMinCharacters =
+        widget.checkEightCharacters && password.length >= widget.minCharacters;
+    _hasSpecialCharacter =
+        widget.checkSpecialCharacter && _specialRegex.hasMatch(password);
+    _hasNumber = widget.checkNumber && RegExp(r'\d').hasMatch(password);
+    _hasUppercase =
+        widget.checkUppercase && RegExp(r'[A-Z]').hasMatch(password);
+    _hasLowercase =
+        widget.checkLowercase && RegExp(r'[a-z]').hasMatch(password);
+    _isOnlyNumbers =
+        widget.checkOnlyNumbers &&
+        password.isNotEmpty &&
+        RegExp(r'^\d+$').hasMatch(password);
 
     final checks = <bool>[
       if (widget.checkEightCharacters) _hasMinCharacters,
@@ -209,9 +216,50 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
       if (widget.checkLowercase) _hasLowercase,
       if (widget.checkOnlyNumbers) !_isOnlyNumbers,
     ];
-    final isValid = checks.isEmpty || checks.every((c) => c);
+    return checks.isEmpty || checks.every((check) => check);
+  }
 
-    widget.onValidationChanged(isValid);
+  @override
+  void didUpdateWidget(covariant PasswordChecklist oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final controllerChanged = oldWidget.controller != widget.controller;
+    if (controllerChanged) {
+      oldWidget.controller.removeListener(_checkPassword);
+      widget.controller.addListener(_checkPassword);
+    }
+
+    if (controllerChanged || _validationConfigurationChanged(oldWidget)) {
+      _checkPassword();
+    }
+  }
+
+  bool _validationConfigurationChanged(PasswordChecklist oldWidget) {
+    return oldWidget.checkEightCharacters != widget.checkEightCharacters ||
+        oldWidget.checkSpecialCharacter != widget.checkSpecialCharacter ||
+        oldWidget.checkNumber != widget.checkNumber ||
+        oldWidget.checkUppercase != widget.checkUppercase ||
+        oldWidget.checkLowercase != widget.checkLowercase ||
+        oldWidget.checkOnlyNumbers != widget.checkOnlyNumbers ||
+        oldWidget.minCharacters != widget.minCharacters ||
+        !_sameRegex(
+          oldWidget.specialCharactersRegex,
+          widget.specialCharactersRegex,
+        );
+  }
+
+  bool _sameRegex(RegExp? previous, RegExp? current) {
+    if (identical(previous, current)) {
+      return true;
+    }
+    if (previous == null || current == null) {
+      return false;
+    }
+    return previous.pattern == current.pattern &&
+        previous.isCaseSensitive == current.isCaseSensitive &&
+        previous.isMultiLine == current.isMultiLine &&
+        previous.isDotAll == current.isDotAll &&
+        previous.isUnicode == current.isUnicode;
   }
 
   @override
@@ -329,18 +377,15 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     final icon = _buildIcon(config.type, config.isValid, color);
     final textStyle = _buildTextStyle(config.isValid, color);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        icon,
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            config.message,
-            style: textStyle,
-          ),
-        ),
-      ],
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          icon,
+          const SizedBox(width: 8),
+          Expanded(child: Text(config.message, style: textStyle)),
+        ],
+      ),
     );
   }
 
@@ -368,7 +413,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   TextStyle _buildTextStyle(bool isValid, Color color) {
     final base = isValid
         ? (widget.validTextStyle ??
-            TextStyle(color: color, fontWeight: FontWeight.bold))
+              TextStyle(color: color, fontWeight: FontWeight.bold))
         : (widget.invalidTextStyle ?? TextStyle(color: color));
 
     return base.color != null ? base : base.copyWith(color: color);

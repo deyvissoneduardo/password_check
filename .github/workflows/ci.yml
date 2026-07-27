@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: "true"
+
+jobs:
+  validate:
+    name: Validate (Flutter ${{ matrix.flutter-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          - 3.41.0
+          - 3.44.7
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          cache: true
+      - name: Resolve package dependencies
+        run: flutter pub get
+      - name: Analyze package
+        run: flutter analyze
+      - name: Test package
+        run: flutter test
+      - name: Resolve example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Analyze example
+        working-directory: example
+        run: flutter analyze
+
+  build-web:
+    name: Build Web (Flutter ${{ matrix.flutter-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          - 3.41.0
+          - 3.44.7
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          cache: true
+      - name: Resolve example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Build Web
+        working-directory: example
+        run: flutter build web
+      - name: Upload Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-flutter-${{ matrix.flutter-version }}
+          path: example/build/web
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android (Flutter ${{ matrix.flutter-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          - 3.41.0
+          - 3.44.7
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          cache: true
+      - name: Resolve example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Build Android
+        working-directory: example
+        run: flutter build apk
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-flutter-${{ matrix.flutter-version }}
+          path: example/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  build-ios:
+    name: Build iOS (Flutter ${{ matrix.flutter-version }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          - 3.41.0
+          - 3.44.7
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          cache: true
+      - name: Resolve example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Build iOS without signing
+        working-directory: example
+        run: flutter build ios --no-codesign
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-flutter-${{ matrix.flutter-version }}
+          path: example/build/ios/iphoneos/Runner.app
+          if-no-files-found: error

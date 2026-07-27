@@ -5,6 +5,23 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 2026-07-27
+
+### Changed
+
+- Baseline atualizada para Flutter 3.41 e Dart 3.11.
+- `onValidationChanged` preserva a emissão inicial e deduplica emissões
+  posteriores quando a validade global não muda.
+- Trocas de controller e de configuração recalculam as regras imediatamente.
+- O layout padrão agrupa indicador e mensagem em um único nó semântico.
+- Example e documentação esclarecem defaults 2.x, contraste e responsabilidade
+  de acessibilidade dos builders customizados.
+
+### Compatibility
+
+- API pública, parâmetros opcionais, defaults visuais e precedência dos hooks
+  2.x foram preservados; não há migração obrigatória.
+
 ## [2.0.0] - 2025-02-23
 
 ### Added

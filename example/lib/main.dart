@@ -40,9 +40,7 @@ class _PasswordCheckerExampleScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Password Checker Example'),
-      ),
+      appBar: AppBar(title: const Text('Password Checker Example')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -62,8 +60,15 @@ class _PasswordCheckerExampleScreenState
               minCharacters: 6,
               checkOnlyNumbers: true,
               itemSpacing: 12,
-              validColor: Colors.teal,
-              invalidColor: Colors.orange.shade700,
+              // Defina cores adequadas ao fundo do seu aplicativo. Os defaults
+              // 2.x são preservados e não são derivados do ThemeData.
+              validColor: Colors.teal.shade800,
+              invalidColor: Colors.deepOrange.shade900,
+              validTextStyle: TextStyle(
+                color: Colors.teal.shade800,
+                fontWeight: FontWeight.bold,
+              ),
+              invalidTextStyle: TextStyle(color: Colors.deepOrange.shade900),
               padding: const EdgeInsets.all(8),
               onValidationChanged: (isValid) {
                 setState(() {
@@ -133,10 +138,15 @@ class _PasswordCheckerExampleScreenState
               customIconBuilder: (ruleId, isValid) => Icon(
                 isValid ? Icons.check_circle : Icons.radio_button_unchecked,
                 size: 18,
-                color: isValid ? Colors.green : Colors.grey,
+                color: isValid
+                    ? Colors.teal.shade800
+                    : Colors.deepOrange.shade900,
               ),
-              validTextStyle: const TextStyle(fontWeight: FontWeight.w600),
-              invalidTextStyle: TextStyle(color: Colors.grey.shade700),
+              validTextStyle: TextStyle(
+                color: Colors.teal.shade800,
+                fontWeight: FontWeight.w600,
+              ),
+              invalidTextStyle: TextStyle(color: Colors.deepOrange.shade900),
               onValidationChanged: (_) {},
             ),
           ],

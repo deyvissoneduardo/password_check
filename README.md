@@ -1,27 +1,67 @@
-# PasswordChecklist Widget
+# password_check
 
-O widget `PasswordChecklist` em Flutter exibe regras de validação de senha em tempo real, indicando quais condições foram atendidas. Totalmente customizável em cores, mensagens, ícones e layout.
+[Português](#português) · [English](#english)
+
+[![pub package](https://img.shields.io/pub/v/password_check.svg)](https://pub.dev/packages/password_check)
+[![CI](https://github.com/deyvissoneduardo/password_check/actions/workflows/ci.yml/badge.svg)](https://github.com/deyvissoneduardo/password_check/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Widget Flutter para exibir, validar e personalizar requisitos de senha em tempo
+real, com suporte a acessibilidade e sem dependências externas.
+
+Flutter widget for displaying, validating, and customizing password requirements
+in real time, with accessibility support and no external dependencies.
 
 <table>
 <tr>
 <td>
 
-[![Video 1](https://github.com/user-attachments/assets/663adf60-4b0d-4e85-997a-2ac43e85c273)](https://github.com/user-attachments/assets/663adf60-4b0d-4e85-997a-2ac43e85c273)
+[![Demonstração 1](https://github.com/user-attachments/assets/663adf60-4b0d-4e85-997a-2ac43e85c273)](https://github.com/user-attachments/assets/663adf60-4b0d-4e85-997a-2ac43e85c273)
 
 </td>
 <td>
 
-[![Video 2](https://github.com/user-attachments/assets/382d3e2e-fc8a-401d-94c1-726c9e8baa7b)](https://github.com/user-attachments/assets/382d3e2e-fc8a-401d-94c1-726c9e8baa7b)
+[![Demonstração 2](https://github.com/user-attachments/assets/382d3e2e-fc8a-401d-94c1-726c9e8baa7b)](https://github.com/user-attachments/assets/382d3e2e-fc8a-401d-94c1-726c9e8baa7b)
 
 </td>
 </tr>
 </table>
 
-## Uso básico
+## Português
+
+### Sobre
+
+O `password_check` fornece o widget `PasswordChecklist`, que acompanha um
+`TextEditingController` e mostra quais regras da senha foram atendidas. Ele
+inclui regras configuráveis, mensagens personalizadas, ordenação, builders de
+ícone e item, estilos e semântica acessível.
+
+A linha 2.x preserva a API pública existente. A versão 2.1.0 requer Flutter
+3.41 ou superior e Dart 3.11 ou superior.
+
+### Instalação
+
+```bash
+flutter pub add password_check
+```
+
+Ou adicione ao `pubspec.yaml`:
+
+```yaml
+dependencies:
+  password_check: ^2.1.0
+```
+
+### Uso básico
 
 ```dart
+import 'package:flutter/material.dart';
+import 'package:password_check/password_check.dart';
+
+final controller = TextEditingController();
+
 PasswordChecklist(
-  controller: myController,
+  controller: controller,
   minCharacters: 8,
   onValidationChanged: (isValid) {
     setState(() => _isPasswordValid = isValid);
@@ -29,153 +69,188 @@ PasswordChecklist(
 )
 ```
 
-## Parâmetros (versão 2.x)
+`onValidationChanged` é chamado uma vez na montagem com a validade inicial.
+Depois disso, o callback só é emitido quando a validade global muda, embora as
+regras visuais continuem sendo atualizadas a cada edição. Trocas do controller
+ou da configuração também recalculam o estado.
 
-| Parâmetro | Tipo | Padrão | Desde | Descrição |
-|-----------|------|--------|-------|-----------|
-| controller | TextEditingController | (obrigatório) | 1.0.0 | Controller do campo de senha |
-| onValidationChanged | ValueChanged&lt;bool&gt; | (obrigatório) | 1.0.0 | Callback quando validação muda |
-| checkEightCharacters | bool | true | 1.0.0 | Verifica comprimento mínimo |
-| checkSpecialCharacter | bool | true | 1.0.0 | Verifica caractere especial |
-| checkNumber | bool | true | 1.0.0 | Verifica número |
-| checkUppercase | bool | true | 1.0.0 | Verifica maiúscula |
-| checkLowercase | bool | true | 1.0.0 | Verifica minúscula |
-| checkOnlyNumbers | bool | false | 2.0.0 | Rejeita senha apenas números |
-| minCharacters | int | 8 | 1.0.0 | Comprimento mínimo |
-| specialCharactersRegex | RegExp? | padrão | 2.0.0 | Regex para especiais |
-| validColor | Color? | green | 1.0.0 | Cor quando válido |
-| invalidColor | Color? | red | 1.0.0 | Cor quando inválido |
-| eightCharactersMessage | String? | pt-BR | 1.0.0 | Mensagem comprimento |
-| specialCharacterMessage | String? | pt-BR | 1.0.0 | Mensagem especial |
-| numberMessage | String? | pt-BR | 1.0.0 | Mensagem número |
-| uppercaseMessage | String? | pt-BR | 1.0.0 | Mensagem maiúscula |
-| lowercaseMessage | String? | pt-BR | 1.0.0 | Mensagem minúscula |
-| onlyNumbersMessage | String? | pt-BR | 2.0.0 | Mensagem apenas números |
-| customIcon | Widget? | null | 1.0.0 | Ícone único para todos |
-| customIconBuilder | Function? | null | 2.0.0 | Ícone por regra |
-| itemSpacing | double | 8.0 | 2.0.0 | Espaço entre itens |
-| validTextStyle | TextStyle? | null | 2.0.0 | Estilo texto válido |
-| invalidTextStyle | TextStyle? | null | 2.0.0 | Estilo texto inválido |
-| itemBuilder | Function? | null | 2.0.0 | Builder customizado |
-| padding | EdgeInsetsGeometry? | null | 2.0.0 | Padding do container |
-| margin | EdgeInsetsGeometry? | null | 2.0.0 | Margem do container |
-| crossAxisAlignment | CrossAxisAlignment | start | 2.0.0 | Alinhamento transversal |
-| mainAxisAlignment | MainAxisAlignment | start | 2.0.0 | Alinhamento principal |
-| ruleOrder | List&lt;PasswordRuleType&gt;? | null | 2.0.0 | Ordem das regras |
-
-## Compatibilidade com 1.x
-
-A linha 2.x permanece retrocompatível com 1.x: parâmetros existentes mantêm o
-mesmo comportamento e as extensões continuam opcionais. A versão 2.1.0 requer
-Flutter 3.41 ou superior e Dart 3.11 ou superior, sem migração obrigatória da
-API do widget.
-
-## Callback e atualização
-
-`onValidationChanged` é chamado exatamente uma vez na montagem com a validade
-inicial, estabelecendo a baseline do componente. Depois disso, todas as regras
-visuais continuam sendo recalculadas a cada edição, mas o callback só é emitido
-quando a validade global muda. A troca do `controller` ou da configuração de
-regras também recalcula o estado e respeita essa deduplicação.
-
-## Defaults visuais e precedência
-
-Os defaults 2.x são literais e independem do `ThemeData`: regra válida usa
-`Colors.green` e texto em bold; regra inválida usa `Colors.red` e texto normal.
-Para garantir contraste no fundo do seu aplicativo, forneça `validColor`,
-`invalidColor`, `validTextStyle` e `invalidTextStyle`.
-
-A precedência de customização é:
-
-1. `itemBuilder` substitui todo o layout padrão;
-2. sem `itemBuilder`, `customIconBuilder` prevalece sobre `customIcon`;
-3. sem ícone customizado aplicável, o componente usa `Checkbox`.
-
-## Acessibilidade
-
-No layout padrão, cada `Checkbox` e sua mensagem são agrupados em um único nó
-semântico, que comunica o texto e o estado marcado/desmarcado. O texto permite
-quebra de linha e suporta escala 2.0 em viewports estreitos.
-
-Ao usar `customIcon`, `customIconBuilder` ou `itemBuilder`, o consumidor deve
-garantir contraste adequado e fornecer a semântica correspondente ao conteúdo
-substituído. Em especial, `itemBuilder` não recebe semântica automática.
-
-## Exemplos de customização
-
-### Regex de caracteres especiais
+### Customização
 
 ```dart
 PasswordChecklist(
   controller: controller,
   onValidationChanged: (_) {},
+  checkOnlyNumbers: true,
   specialCharactersRegex: RegExp(r'[!@#\$%&*]'),
-)
-```
-
-### Ordem customizada das regras
-
-```dart
-import 'package:password_check/password_check.dart';
-
-PasswordChecklist(
-  controller: controller,
-  onValidationChanged: (_) {},
-  ruleOrder: [
+  validColor: Colors.teal.shade800,
+  invalidColor: Colors.deepOrange.shade900,
+  ruleOrder: const [
     PasswordRuleType.uppercase,
     PasswordRuleType.lowercase,
     PasswordRuleType.number,
     PasswordRuleType.minCharacters,
     PasswordRuleType.specialCharacter,
+    PasswordRuleType.notOnlyNumbers,
   ],
+  customIconBuilder: (ruleId, isValid) => Icon(
+    isValid ? Icons.check_circle : Icons.cancel,
+  ),
 )
 ```
 
-### Ícone por regra
+Os defaults visuais da linha 2.x são independentes do `ThemeData`: regras
+válidas usam verde e negrito; regras inválidas usam vermelho e texto normal.
+Forneça cores e estilos explícitos para garantir contraste com o fundo do seu
+aplicativo.
+
+### Acessibilidade
+
+No layout padrão, indicador e mensagem formam um único nó semântico com estado
+marcado/desmarcado. O texto permite quebra de linha e escala 2.0 em viewports
+estreitos. Ao usar `itemBuilder`, o consumidor assume a responsabilidade pela
+semântica do conteúdo substituído.
+
+### Desenvolvimento
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+Contribuições são bem-vindas por issues e pull requests no
+[repositório do projeto](https://github.com/deyvissoneduardo/password_check).
+
+## English
+
+### About
+
+`password_check` provides the `PasswordChecklist` widget, which listens to a
+`TextEditingController` and displays which password requirements are met. It
+supports configurable rules, custom messages, ordering, icon and item builders,
+styles, and accessible semantics.
+
+The 2.x line preserves the existing public API. Version 2.1.0 requires Flutter
+3.41 or newer and Dart 3.11 or newer.
+
+### Installation
+
+```bash
+flutter pub add password_check
+```
+
+Or add it to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  password_check: ^2.1.0
+```
+
+### Basic usage
 
 ```dart
+import 'package:flutter/material.dart';
+import 'package:password_check/password_check.dart';
+
+final controller = TextEditingController();
+
 PasswordChecklist(
   controller: controller,
-  onValidationChanged: (_) {},
-  customIconBuilder: (ruleId, isValid) {
-    return Icon(
-      isValid ? Icons.check_circle : Icons.cancel,
-      color: isValid ? Colors.green : Colors.red,
-      size: 20,
-    );
+  minCharacters: 8,
+  onValidationChanged: (isValid) {
+    setState(() => _isPasswordValid = isValid);
   },
 )
 ```
 
-### Builder customizado (controle total)
+`onValidationChanged` is called once on mount with the initial validity. After
+that, it is emitted only when global validity changes, while individual visual
+rules continue to update on every edit. Controller and configuration changes
+also trigger recalculation.
+
+### Customization
 
 ```dart
 PasswordChecklist(
   controller: controller,
   onValidationChanged: (_) {},
-  itemBuilder: (item) {
-    return ListTile(
-      leading: Icon(
-        item.isValid ? Icons.done : Icons.pending,
-        color: item.effectiveColor,
-      ),
-      title: Text(item.message),
-    );
-  },
+  checkOnlyNumbers: true,
+  specialCharactersRegex: RegExp(r'[!@#\$%&*]'),
+  validColor: Colors.teal.shade800,
+  invalidColor: Colors.deepOrange.shade900,
+  ruleOrder: const [
+    PasswordRuleType.uppercase,
+    PasswordRuleType.lowercase,
+    PasswordRuleType.number,
+    PasswordRuleType.minCharacters,
+    PasswordRuleType.specialCharacter,
+    PasswordRuleType.notOnlyNumbers,
+  ],
+  customIconBuilder: (ruleId, isValid) => Icon(
+    isValid ? Icons.check_circle : Icons.cancel,
+  ),
 )
 ```
 
-### Internacionalização
+The 2.x visual defaults are independent of `ThemeData`: valid rules use green
+and bold text; invalid rules use red and regular text. Provide explicit colors
+and styles to guarantee contrast against your application's background.
 
-```dart
-PasswordChecklist(
-  controller: controller,
-  onValidationChanged: (_) {},
-  eightCharactersMessage: 'At least 8 characters',
-  specialCharacterMessage: 'One special character',
-  numberMessage: 'One number',
-  uppercaseMessage: 'One uppercase letter',
-  lowercaseMessage: 'One lowercase letter',
-  onlyNumbersMessage: 'Not only numbers',
-)
+### Accessibility
+
+In the default layout, the indicator and message are merged into a single
+semantic node with checked/unchecked state. Text supports wrapping and 2.0 text
+scaling on narrow viewports. When using `itemBuilder`, the consumer is
+responsible for the semantics of the replacement content.
+
+### Development
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
 ```
+
+Contributions are welcome through issues and pull requests in the
+[project repository](https://github.com/deyvissoneduardo/password_check).
+
+## API / Referência
+
+| Parâmetro / Parameter | Tipo / Type | Padrão / Default | Desde / Since |
+|---|---|---|---|
+| `controller` | `TextEditingController` | obrigatório / required | 1.0.0 |
+| `onValidationChanged` | `ValueChanged<bool>` | obrigatório / required | 1.0.0 |
+| `checkEightCharacters` | `bool` | `true` | 1.0.0 |
+| `checkSpecialCharacter` | `bool` | `true` | 1.0.0 |
+| `checkNumber` | `bool` | `true` | 1.0.0 |
+| `checkUppercase` | `bool` | `true` | 1.0.0 |
+| `checkLowercase` | `bool` | `true` | 1.0.0 |
+| `checkOnlyNumbers` | `bool` | `false` | 2.0.0 |
+| `minCharacters` | `int` | `8` | 1.0.0 |
+| `specialCharactersRegex` | `RegExp?` | padrão interno / internal default | 2.0.0 |
+| `validColor` | `Color?` | `Colors.green` | 1.0.0 |
+| `invalidColor` | `Color?` | `Colors.red` | 1.0.0 |
+| `eightCharactersMessage` | `String?` | pt-BR | 1.0.0 |
+| `specialCharacterMessage` | `String?` | pt-BR | 1.0.0 |
+| `numberMessage` | `String?` | pt-BR | 1.0.0 |
+| `uppercaseMessage` | `String?` | pt-BR | 1.0.0 |
+| `lowercaseMessage` | `String?` | pt-BR | 1.0.0 |
+| `onlyNumbersMessage` | `String?` | pt-BR | 2.0.0 |
+| `customIcon` | `Widget?` | `null` | 1.0.0 |
+| `customIconBuilder` | `Widget? Function(String, bool)?` | `null` | 2.0.0 |
+| `itemSpacing` | `double` | `8.0` | 2.0.0 |
+| `validTextStyle` | `TextStyle?` | `null` | 2.0.0 |
+| `invalidTextStyle` | `TextStyle?` | `null` | 2.0.0 |
+| `itemBuilder` | `Widget? Function(PasswordRuleItem)?` | `null` | 2.0.0 |
+| `padding` | `EdgeInsetsGeometry?` | `null` | 2.0.0 |
+| `margin` | `EdgeInsetsGeometry?` | `null` | 2.0.0 |
+| `crossAxisAlignment` | `CrossAxisAlignment` | `start` | 2.0.0 |
+| `mainAxisAlignment` | `MainAxisAlignment` | `start` | 2.0.0 |
+| `ruleOrder` | `List<PasswordRuleType>?` | `null` | 2.0.0 |
+
+Consulte a [referência de API no pub.dev](https://pub.dev/documentation/password_check/latest/)
+para a documentação gerada.
+
+## Licença / License
+
+MIT — consulte / see [LICENSE](LICENSE).

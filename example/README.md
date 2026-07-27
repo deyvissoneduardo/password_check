@@ -1,16 +1,20 @@
-# example
+# Exemplo do password_check / password_check example
 
-A new Flutter project.
+Aplicativo Flutter que demonstra regras padrão, customizações visuais, ordem de
+regras e builders do `PasswordChecklist`.
 
-## Getting Started
+Flutter application demonstrating the default rules, visual customization,
+rule ordering, and builders provided by `PasswordChecklist`.
 
-This project is a starting point for a Flutter application.
+## Executar / Run
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+O package é consumido pelo path local `..`, portanto o exemplo sempre usa o
+código atual do repositório.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The package is consumed from the local `..` path, so the example always uses
+the current repository source.

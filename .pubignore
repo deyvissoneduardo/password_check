@@ -1,0 +1,12 @@
+.agents/
+.codex/
+.dart_tool/
+.github/
+.idea/
+.vscode/
+AGENTS.md
+docs/
+doc/
+build/
+example/build/
+example/pubspec.lock

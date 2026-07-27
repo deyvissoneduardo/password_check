@@ -1,7 +1,15 @@
 name: password_check
-description: "This package facilitates the implementation of a checklist for password validation"
+description: A customizable and accessible Flutter checklist for real-time password validation.
 version: 2.1.0
 homepage: https://github.com/deyvissoneduardo/password_check.git
+repository: https://github.com/deyvissoneduardo/password_check
+issue_tracker: https://github.com/deyvissoneduardo/password_check/issues
+topics:
+  - password
+  - validation
+  - form
+  - widget
+  - accessibility
 
 environment:
   sdk: '>=3.11.0 <4.0.0'

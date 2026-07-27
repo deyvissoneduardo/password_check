@@ -45,7 +45,7 @@ class PasswordChecklist extends StatefulWidget {
   /// Comprimento mínimo quando [checkEightCharacters] é true. Default: 8.
   final int minCharacters;
 
-  /// Regex para caracteres especiais. Default: [!@#\$%^&*(),.?":{}|<>]
+  /// Regex para caracteres especiais. Default: `!@#\$%^&*(),.?":{}|<>`.
   /// Since 2.0.0
   final RegExp? specialCharactersRegex;
 

@@ -1,0 +1,28 @@
+feature: "password_check"
+current_step: execution
+variant: mobile
+source: "recommended"
+source_note: ""
+steps:
+  prd:
+    status: completed
+    summary: "4 US, 11 CA. Modernizar compatibilidade, desempenho comportamental e estilização sem romper a linha 2.x."
+  tech_alignment:
+    status: skipped
+  tech_spec:
+    status: completed
+    variant: mobile
+    summary: "Workflow de CI, 0 endpoints, tabelas: N/A; PasswordChecklist modernizado com callback deduplicado e API 2.x preservada."
+  design:
+    status: skipped
+  validation:
+    status: completed
+    summary: "challenge-spec: 7 questões, 7 ajustes inline"
+  task_plan:
+    status: completed
+    summary: "3 tasks, 3 fases, 0 paralelizáveis. US cobertas: 4/4"
+  execution:
+    status: completed
+    tasks_total: 3
+    tasks_completed: 3
+    summary: "3/3 tasks concluídas; nenhuma bloqueada; QA e Tech Review aprovados."

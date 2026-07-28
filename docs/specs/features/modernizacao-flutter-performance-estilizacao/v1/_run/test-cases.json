@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "framework": "sdd",
+  "feature": "modernizacao-flutter-performance-estilizacao",
+  "version": "v1",
+  "atualizado_em": "2026-07-26",
+  "stack_discovery": {
+    "fonte": "code_signals",
+    "stack": "Flutter/Dart para iOS, Android e Web",
+    "framework_teste": "flutter_test com testWidgets e WidgetTester",
+    "comando_teste": "flutter test",
+    "discovery_needed": false,
+    "lacunas": []
+  },
+  "casos_teste": [
+    {
+      "id": "CT-001",
+      "titulo": "Validar package e example na matriz Flutter suportada",
+      "tipo": "INTEGRACAO",
+      "categoria": "integracao",
+      "invariant": "A mesma integração pública 2.x deve analisar, testar e gerar os artefatos do example em Flutter 3.41.0 e 3.44.7 sem alteração específica por versão, sem declarar suporte anterior a 3.41.",
+      "owning_layer": "service-integration",
+      "existing_suite": "NO_SUITE_FOUND",
+      "real_execution_boundary": "filesystem",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-002",
+        "input_invalido": "Remoção ou alteração de parâmetro opcional, default ou hook público 2.x.",
+        "assertion_esperada": "CT-002 falha ao não encontrar, construir ou observar o uso público esperado; nenhuma migração obrigatória é aceita."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Pipeline de integração e build do package e do aplicativo example",
+      "pre_condicoes": [
+        "pubspec com Dart >=3.11.0 <4.0.0 e Flutter >=3.41.0",
+        "Jobs independentes para Flutter 3.41.0 e 3.44.7",
+        "Example consumindo o package pelo path real"
+      ],
+      "dados_entrada": {
+        "descricao": "Matriz parametrizada por versão e plataforma",
+        "valores": {
+          "versoes_flutter": ["3.41.0", "3.44.7"],
+          "validacoes": ["flutter analyze", "flutter test"],
+          "builds": ["Web", "Android", "iOS sem assinatura"]
+        }
+      },
+      "passos": [
+        "Resolver dependências do package e example em cada versão",
+        "Executar analyze e test",
+        "Gerar builds Web e Android",
+        "Gerar build iOS sem assinatura em macOS",
+        "Verificar códigos de saída e artefatos no filesystem"
+      ],
+      "resultado_esperado": "Analyze, test e builds encerram com código 0; os artefatos Web, Android e iOS existem nos diretórios de build usando a mesma integração pública.",
+      "criterios_aceitacao_validados": ["CA-01", "CA-02", "CA-10"],
+      "observacoes": "Criar `.github/workflows/ci.yml`. O filesystem é a fronteira real. Não criar teste unitário de pubspec nem job negativo de compilador.",
+      "task_id": "T1"
+    },
+    {
+      "id": "CT-002",
+      "titulo": "Preservar usos públicos válidos da API 2.x",
+      "tipo": "COMPONENTE",
+      "categoria": "fronteira",
+      "invariant": "Todos os parâmetros opcionais, defaults, tipos exportados e hooks públicos válidos da linha 2.x devem continuar compondo e renderizando um PasswordChecklist sem migração obrigatória.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Parâmetro, tipo, default ou hook público removido, renomeado ou sem precedência.",
+        "assertion_esperada": "A construção ou a asserção específica do uso afetado falha."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Widget público PasswordChecklist",
+      "pre_condicoes": [
+        "Usar somente exports do barrel público",
+        "Montar MaterialApp e Scaffold reais",
+        "Reaproveitar integrações da suíte e do example"
+      ],
+      "dados_entrada": {
+        "descricao": "Tabela de integrações públicas 2.x",
+        "valores": {
+          "usos": [
+            "regras, minCharacters, mensagens, regex e ruleOrder",
+            "padding, margin, itemSpacing e alinhamentos",
+            "cores, estilos, ícones e builders",
+            "PasswordRuleType e PasswordRuleItem"
+          ]
+        }
+      },
+      "passos": [
+        "Construir usos públicos representativos",
+        "Executar pumpWidget",
+        "Alterar controller quando necessário",
+        "Asserir resultado público observável"
+      ],
+      "resultado_esperado": "Todos os usos 2.x continuam aceitos sem argumento obrigatório novo e produzem os widgets, ordem, mensagens, cores e estilos configurados.",
+      "criterios_aceitacao_validados": ["CA-11"],
+      "observacoes": "Estender a suíte existente; teste comportamental, sem snapshot ou inspeção interna.",
+      "task_id": "T2"
+    },
+    {
+      "id": "CT-003",
+      "titulo": "Atualizar regras individuais sem callback global redundante",
+      "tipo": "COMPONENTE",
+      "categoria": "teste_negativo",
+      "invariant": "Mudanças de texto que alteram regras individuais, mas mantêm a validade global falsa, devem atualizar imediatamente a árvore visual e emitir zero callbacks adicionais.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Sequência de senhas diferentes ainda globalmente inválidas.",
+        "assertion_esperada": "Checkbox da regra muda de false para true e a lista de callbacks permanece vazia."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "PasswordChecklist e TextEditingController",
+      "pre_condicoes": ["Controller inicialmente inválido", "Montagem inicial emite exatamente `false` e estabelece a baseline"],
+      "dados_entrada": {
+        "descricao": "Transição entre estados globalmente inválidos",
+        "valores": {"inicial": "senha", "alterado": "senha1"}
+      },
+      "passos": [
+        "Montar com `senha`",
+        "Confirmar eventos `[false]` e Checkbox de número false",
+        "Alterar para `senha1` e executar pump",
+        "Confirmar Checkbox true e eventos ainda `[false]`"
+      ],
+      "resultado_esperado": "A regra de número apresenta Checkbox true após um pump e a lista de callbacks permanece exatamente `[false]`.",
+      "criterios_aceitacao_validados": ["CA-03"],
+      "observacoes": "Asserir apenas UI e callback públicos.",
+      "task_id": "T2"
+    },
+    {
+      "id": "CT-004",
+      "titulo": "Emitir callback somente nas transições reais da validade global",
+      "tipo": "COMPONENTE",
+      "categoria": "interacao_usuario",
+      "invariant": "A inicialização deve emitir exatamente uma vez a validade global calculada e cada transição false→true ou true→false posterior deve emitir exatamente um booleano correspondente.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-003",
+        "input_invalido": "Mudança sem transição da validade global.",
+        "assertion_esperada": "CT-003 observa UI atualizada e 0 eventos globais."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "PasswordChecklist e contrato de onValidationChanged",
+      "pre_condicoes": ["Lista de bool para eventos", "Cinco regras padrão"],
+      "dados_entrada": {
+        "descricao": "Sequência com duas transições globais",
+        "valores": {
+          "textos": ["", "senha1", "Senha123!", "Senha123!x", "senha123!"],
+          "eventos": [true, false]
+        }
+      },
+      "passos": [
+        "Montar vazio e confirmar eventos `[false]`",
+        "Alterar para `senha1` e confirmar eventos ainda `[false]`",
+        "Alterar para `Senha123!` e confirmar `[false, true]`",
+        "Alterar para `Senha123!x` e confirmar `[false, true]`",
+        "Alterar para `senha123!` e confirmar `[false, true, false]`"
+      ],
+      "resultado_esperado": "A montagem emite exatamente `[false]` e a sequência completa resulta exatamente em `[false, true, false]`.",
+      "criterios_aceitacao_validados": ["CA-04", "CA-05"],
+      "observacoes": "Preserva o callback inicial da API 2.x e elimina apenas repetições posteriores sem transição.",
+      "task_id": "T2"
+    },
+    {
+      "id": "CT-005",
+      "titulo": "Preservar defaults visuais 2.x nos temas claro e escuro",
+      "tipo": "COMPONENTE",
+      "categoria": "estado_visual",
+      "invariant": "Sem personalização explícita, os estados válido e inválido devem manter exatamente as cores e os estilos padrão da API 2.x, independentemente do ThemeData claro ou escuro.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-006",
+        "input_invalido": "Personalização explícita diferente dos defaults.",
+        "assertion_esperada": "CT-006 encontra as personalizações em vez dos defaults."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Renderização visual do PasswordChecklist",
+      "pre_condicoes": [
+        "ThemeData claro e escuro com tokens sentinela",
+        "Sem customizações explícitas",
+        "Uma regra válida e uma inválida"
+      ],
+      "dados_entrada": {
+        "descricao": "Temas e defaults 2.x",
+        "valores": {
+          "temas": ["claro", "escuro"],
+          "valido": "Colors.green + FontWeight.bold",
+          "invalido": "Colors.red sem bold adicional"
+        }
+      },
+      "passos": [
+        "Montar cada tema",
+        "Localizar Texts e Checkboxes",
+        "Asserir defaults válidos e inválidos",
+        "Repetir após alternância de tema"
+      ],
+      "resultado_esperado": "Em ambos os temas, válido usa Colors.green com bold e inválido usa Colors.red sem bold adicional; ThemeData não altera essas propriedades.",
+      "criterios_aceitacao_validados": ["CA-06"],
+      "observacoes": "Protege literalmente a ADR-0001; não asserir contraste AA automático.",
+      "task_id": "T3"
+    },
+    {
+      "id": "CT-006",
+      "titulo": "Preservar precedência das personalizações visuais explícitas",
+      "tipo": "COMPONENTE",
+      "categoria": "fronteira",
+      "invariant": "Valores explícitos de cor, estilo, ícone e item builder devem prevalecer sobre os defaults visuais 2.x conforme a hierarquia pública existente.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "CT-005",
+        "input_invalido": "Ausência de personalização explícita.",
+        "assertion_esperada": "CT-005 encontra exatamente os defaults 2.x."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Renderização e hooks públicos",
+      "pre_condicoes": ["Valores explícitos sentinela", "Estados válido e inválido"],
+      "dados_entrada": {
+        "descricao": "Precedências da API 2.x",
+        "valores": {
+          "precedencias": [
+            "cores e estilos explícitos sobre defaults",
+            "customIconBuilder sobre customIcon",
+            "customIcon sobre Checkbox",
+            "itemBuilder sobre layout padrão"
+          ]
+        }
+      },
+      "passos": [
+        "Montar cores e estilos sentinela",
+        "Asserir valores renderizados",
+        "Exercitar hierarquia de ícones",
+        "Exercitar itemBuilder"
+      ],
+      "resultado_esperado": "Cada valor explícito prevalece exatamente segundo a hierarquia pública, sem novo argumento obrigatório.",
+      "criterios_aceitacao_validados": ["CA-07", "CA-11"],
+      "observacoes": "O consumidor usa esses hooks para adequar contraste ao tema.",
+      "task_id": "T3"
+    },
+    {
+      "id": "CT-007",
+      "titulo": "Manter checklist utilizável com texto ampliado",
+      "tipo": "ACESSIBILIDADE",
+      "categoria": "acessibilidade",
+      "invariant": "Com escala de texto ampliada, todas as mensagens e indicadores habilitados devem permanecer presentes sem overflow ou exceção de layout.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Viewport estreito, escala 2.0 e mensagens longas.",
+        "assertion_esperada": "tester.takeException() retorna null e cada mensagem aparece uma vez."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Layout acessível do widget",
+      "pre_condicoes": ["MediaQuery ampliada", "Viewport 320", "Seis regras"],
+      "dados_entrada": {
+        "descricao": "Cenário extremo de escala",
+        "valores": {"text_scale_factor": 2.0, "largura": 320, "regras": 6}
+      },
+      "passos": [
+        "Configurar viewport e escala",
+        "Montar checklist com mensagens longas",
+        "Verificar cada mensagem",
+        "Consultar tester.takeException"
+      ],
+      "resultado_esperado": "As 6 mensagens aparecem uma vez e tester.takeException() retorna null.",
+      "criterios_aceitacao_validados": ["CA-08"],
+      "observacoes": "Sem golden ou dimensões frágeis.",
+      "task_id": "T3"
+    },
+    {
+      "id": "CT-008",
+      "titulo": "Expor estados atendido e pendente sem depender somente de cor",
+      "tipo": "ACESSIBILIDADE",
+      "categoria": "acessibilidade",
+      "invariant": "Cada regra deve comunicar semanticamente estados atendido e pendente por um indicador distinto além da cor, detectável por tecnologias assistivas.",
+      "owning_layer": "unit",
+      "existing_suite": "test/password_checklist_test.dart",
+      "real_execution_boundary": "none",
+      "negative_companion": {
+        "presente": true,
+        "ct_id": "self",
+        "input_invalido": "Somente cor muda, sem indicador semântico distinto.",
+        "assertion_esperada": "O teste não encontra checked true e checked false associados às regras."
+      },
+      "precondicao_privilegiada": {
+        "presente": false,
+        "descricao": "",
+        "caminho_legitimo": "",
+        "teste_analogo": ""
+      },
+      "camada": "Semantics para VoiceOver, TalkBack e leitor Web",
+      "pre_condicoes": ["SemanticsTester", "Uma regra atendida e outra pendente"],
+      "dados_entrada": {
+        "descricao": "Estados simultâneos",
+        "valores": {"senha": "senha1", "atendido": "número", "pendente": "maiúscula"}
+      },
+      "passos": [
+        "Montar com SemanticsTester",
+        "Definir `senha1`",
+        "Localizar regras",
+        "Asserir checked true e checked false",
+        "Descartar SemanticsTester"
+      ],
+      "resultado_esperado": "A regra de número expõe checked true e a regra de maiúscula expõe checked false; ambas as mensagens permanecem presentes.",
+      "criterios_aceitacao_validados": ["CA-09"],
+      "observacoes": "Custom builders assumem responsabilidade por sua própria semântica.",
+      "task_id": "T3"
+    }
+  ],
+  "cenarios_nao_cobertos": [
+    {
+      "descricao": "Executar em Flutter anterior a 3.41",
+      "motivo": "Fora do suporte; um job negativo testaria o compilador, não produção."
+    },
+    {
+      "descricao": "Garantir contraste AA para defaults em qualquer tema",
+      "motivo": "ADR-0001 preserva defaults; o consumidor controla fundo e customizações."
+    },
+    {
+      "descricao": "Automatizar leitores de tela em E2E adicional",
+      "motivo": "Não há framework E2E; Semantics cobre o contrato e haverá verificação manual."
+    },
+    {
+      "descricao": "Golden tests",
+      "motivo": "Assertions específicas são menos frágeis."
+    }
+  ],
+  "recomendacoes": [
+    "Cobrir CA-10 por revisão do pubspec e documentação, sem teste unitário de YAML.",
+    "Executar analyze/test em Flutter 3.41.x e stable, com builds Web, Android e iOS.",
+    "Preservar literalmente Colors.green/bold e Colors.red sem bold adicional.",
+    "Documentar responsabilidade do consumidor pelo contraste via customizações.",
+    "Verificar manualmente VoiceOver, TalkBack e leitor de tela Web.",
+    "Manter widget tests na suíte canônica existente.",
+    "Não usar mocks; montar árvore Flutter real.",
+    "Remover expectativas antigas de callback na montagem."
+  ],
+  "mock_budget_observado": true,
+  "gates_aplicados": [
+    "invariant_first",
+    "owning_layer",
+    "real_execution",
+    "failure_means_fix_production",
+    "no_snapshot_without_contract",
+    "no_self_set_mock_assertion",
+    "negative_companion"
+  ]
+}

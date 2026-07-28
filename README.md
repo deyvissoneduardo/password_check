@@ -39,6 +39,10 @@ inclui regras configuráveis, mensagens personalizadas, ordenação, builders de
 A linha 2.x preserva a API pública existente. A versão 2.1.0 requer Flutter
 3.41 ou superior e Dart 3.11 ou superior.
 
+Consulte o [exemplo completo](example/lib/main.dart), o
+[changelog](CHANGELOG.md) e a
+[referência da API](https://pub.dev/documentation/password_check/latest/).
+
 ### Instalação
 
 ```bash
@@ -66,8 +70,12 @@ PasswordChecklist(
   onValidationChanged: (isValid) {
     setState(() => _isPasswordValid = isValid);
   },
-)
+);
 ```
+
+O trecho deve ser usado dentro de um `StatefulWidget`. Para uma implementação
+executável com o ciclo de vida do controller, consulte o
+[aplicativo de exemplo](example/lib/main.dart).
 
 `onValidationChanged` é chamado uma vez na montagem com a validade inicial.
 Depois disso, o callback só é emitido quando a validade global muda, embora as
@@ -118,8 +126,17 @@ flutter analyze
 flutter test
 ```
 
-Contribuições são bem-vindas por issues e pull requests no
-[repositório do projeto](https://github.com/deyvissoneduardo/password_check).
+Para executar o aplicativo de exemplo:
+
+```bash
+cd example
+flutter pub get
+flutter run
+```
+
+Contribuições são bem-vindas por
+[issues](https://github.com/deyvissoneduardo/password_check/issues) e
+[pull requests](https://github.com/deyvissoneduardo/password_check/pulls).
 
 ## English
 
@@ -132,6 +149,10 @@ styles, and accessible semantics.
 
 The 2.x line preserves the existing public API. Version 2.1.0 requires Flutter
 3.41 or newer and Dart 3.11 or newer.
+
+See the [complete example](example/lib/main.dart), the
+[changelog](CHANGELOG.md), and the
+[API reference](https://pub.dev/documentation/password_check/latest/).
 
 ### Installation
 
@@ -160,8 +181,11 @@ PasswordChecklist(
   onValidationChanged: (isValid) {
     setState(() => _isPasswordValid = isValid);
   },
-)
+);
 ```
+
+Use this snippet inside a `StatefulWidget`. For a runnable implementation with
+the controller lifecycle, see the [example app](example/lib/main.dart).
 
 `onValidationChanged` is called once on mount with the initial validity. After
 that, it is emitted only when global validity changes, while individual visual
@@ -211,10 +235,19 @@ flutter analyze
 flutter test
 ```
 
-Contributions are welcome through issues and pull requests in the
-[project repository](https://github.com/deyvissoneduardo/password_check).
+To run the example application:
 
-## API / Referência
+```bash
+cd example
+flutter pub get
+flutter run
+```
+
+Contributions are welcome through
+[issues](https://github.com/deyvissoneduardo/password_check/issues) and
+[pull requests](https://github.com/deyvissoneduardo/password_check/pulls).
+
+## Referência da API / API Reference
 
 | Parâmetro / Parameter | Tipo / Type | Padrão / Default | Desde / Since |
 |---|---|---|---|

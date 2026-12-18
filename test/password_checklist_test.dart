@@ -403,6 +403,45 @@ void main() {
       expect(find.text('valid=false'), findsOneWidget);
     });
 
+    testWidgets('nao_reconstroi_sem_mudanca_de_regra', (tester) async {
+      var builds = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkSpecialCharacter: false,
+              checkNumber: false,
+              checkUppercase: false,
+              checkEightCharacters: false,
+              itemBuilder: (item) {
+                builds++;
+                return Text('${item.ruleId}:${item.isValid}');
+              },
+            ),
+          ),
+        ),
+      );
+      expect(builds, 1);
+
+      controller.text = 'a';
+      await tester.pump();
+      expect(builds, 2);
+      expect(find.text('lowercase:true'), findsOneWidget);
+
+      controller.text = 'ab';
+      await tester.pump();
+      controller.text = 'abc';
+      await tester.pump();
+      expect(builds, 2);
+
+      controller.text = '';
+      await tester.pump();
+      expect(builds, 3);
+      expect(find.text('lowercase:false'), findsOneWidget);
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

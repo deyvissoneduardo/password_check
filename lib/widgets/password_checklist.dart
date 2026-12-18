@@ -197,16 +197,26 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   }
 
   void _checkPassword() {
-    late final bool isValid;
-    setState(() {
-      isValid = _calculateValidation();
-    });
+    final before = _rulesSnapshot();
+    final isValid = _calculateValidation();
+    // Só reconstrói quando alguma regra muda de estado.
+    if (_rulesSnapshot() != before) {
+      setState(() {});
+    }
 
     if (isValid != _lastIsValid) {
       _lastIsValid = isValid;
       _emit(isValid);
     }
   }
+
+  int _rulesSnapshot() =>
+      (_hasMinCharacters ? 1 : 0) |
+      (_hasSpecialCharacter ? 2 : 0) |
+      (_hasNumber ? 4 : 0) |
+      (_hasUppercase ? 8 : 0) |
+      (_hasLowercase ? 16 : 0) |
+      (_isOnlyNumbers ? 32 : 0);
 
   bool _calculateValidation() {
     final password = widget.controller.text;

@@ -7,6 +7,38 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [2.2.0] - 2026-12-18
 
+### Added
+
+- `PasswordValidator` e `PasswordValidationResult` para validar sem o widget,
+  incluindo `formFieldValidator` para `TextFormField`.
+- `unicodeLetters`: reconhece letras acentuadas e de outros alfabetos.
+- `countGraphemes`: conta o comprimento por símbolo visível (emoji = 1).
+- `PasswordValidator.extendedSpecialCharactersRegex`: qualquer pontuação ou
+  símbolo Unicode.
+- `PasswordChecklistEnglishMessages`: mensagens prontas em inglês.
+- `useThemeColors`: usa `colorScheme.primary`/`error`, com contraste AA.
+- `neutralWhenEmpty` e `neutralColor`: estado neutro antes da digitação.
+- `animationDuration`: anima as transições, respeitando
+  `MediaQuery.disableAnimations`.
+- `showProgress` e `progressBuilder`: indicador "N de M requisitos atendidos".
+- `compactIcons`: ícone compacto no lugar do Checkbox.
+- `validAnnouncement` e `invalidAnnouncement`: anúncios para leitores de tela
+  quando a validade geral muda.
+
+### Fixed
+
+- Usar `setState` em `onValidationChanged` lançava "setState() called during
+  build" na primeira renderização e ao mudar a configuração. O callback passa
+  a ser chamado depois do frame.
+- Leitores de tela anunciavam cada regra como checkbox desativado. O item agora
+  expõe apenas o estado marcado/não marcado, também com ícones customizados.
+
+### Performance
+
+- Expressões regulares de validação não são mais recompiladas a cada tecla.
+- O checklist só reconstrói quando alguma regra muda de estado.
+- O índice de `ruleOrder` é guardado em cache.
+
 ### Changed
 
 - Baseline atualizada para Flutter 3.50 e Dart 3.14.
@@ -15,6 +47,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   `package:flutter/material.dart`, descontinuado desde o Flutter 3.47.
   Adicionada a dependência `material_ui: ^1.14.0`.
 - Matriz de CI atualizada para Flutter 3.50.0 e 3.50.3.
+- CI executa os testes do example e exige cobertura mínima de 90%.
 
 ### Compatibility
 

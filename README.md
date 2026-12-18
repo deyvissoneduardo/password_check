@@ -59,7 +59,7 @@ dependencies:
 ### Uso básico
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:password_check/password_check.dart';
 
 final controller = TextEditingController();
@@ -108,13 +108,52 @@ PasswordChecklist(
 
 Os defaults visuais da linha 2.x são independentes do `ThemeData`: regras
 válidas usam verde e negrito; regras inválidas usam vermelho e texto normal.
-Forneça cores e estilos explícitos para garantir contraste com o fundo do seu
-aplicativo.
+Esses defaults não atingem o contraste AA (4,5:1) sobre fundos claros. Use
+`useThemeColors: true` ou forneça cores e estilos explícitos para garantir
+contraste com o fundo do seu aplicativo.
+
+### Opções da versão 2.2
+
+Todas são opcionais e, por padrão, mantêm o comportamento 2.x.
+
+```dart
+PasswordChecklist(
+  controller: controller,
+  onValidationChanged: (_) {},
+  useThemeColors: true, // colorScheme.primary/error, com contraste AA
+  compactIcons: true, // ícone no lugar do Checkbox
+  neutralWhenEmpty: true, // sem vermelho antes de digitar
+  showProgress: true, // "3 de 5 requisitos atendidos"
+  animationDuration: const Duration(milliseconds: 200),
+  unicodeLetters: true, // É, ç, Ω contam como maiúscula/minúscula
+  countGraphemes: true, // um emoji conta como 1 caractere
+  specialCharactersRegex: PasswordValidator.extendedSpecialCharactersRegex,
+  validAnnouncement: 'Senha válida',
+  invalidAnnouncement: 'Senha inválida',
+)
+```
+
+Mensagens em inglês estão em `PasswordChecklistEnglishMessages`.
+
+Para validar sem o widget, por exemplo em um `TextFormField`:
+
+```dart
+const validator = PasswordValidator(minCharacters: 10);
+
+TextFormField(validator: validator.formFieldValidator);
+
+final result = validator.validate('Senha123');
+result.isValid; // false
+result.failedRules; // [PasswordRuleType.specialCharacter]
+```
 
 ### Acessibilidade
 
 No layout padrão, indicador e mensagem formam um único nó semântico com estado
-marcado/desmarcado. O texto permite quebra de linha e escala 2.0 em viewports
+marcado/desmarcado, sem ser anunciado como controle desativado. Com
+`validAnnouncement`/`invalidAnnouncement`, leitores de tela são avisados quando
+a validade geral muda. Com `customIcon`, o mesmo ícone aparece em todos os
+estados; prefira `customIconBuilder` com ícones distintos. O texto permite quebra de linha e escala 2.0 em viewports
 estreitos. Ao usar `itemBuilder`, o consumidor assume a responsabilidade pela
 semântica do conteúdo substituído.
 
@@ -170,7 +209,7 @@ dependencies:
 ### Basic usage
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:password_check/password_check.dart';
 
 final controller = TextEditingController();
@@ -217,13 +256,54 @@ PasswordChecklist(
 ```
 
 The 2.x visual defaults are independent of `ThemeData`: valid rules use green
-and bold text; invalid rules use red and regular text. Provide explicit colors
-and styles to guarantee contrast against your application's background.
+and bold text; invalid rules use red and regular text. These defaults do not
+meet AA contrast (4.5:1) on light backgrounds. Use `useThemeColors: true` or
+provide explicit colors and styles to guarantee contrast against your
+application's background.
+
+### Version 2.2 options
+
+All of them are optional and keep the 2.x behavior by default.
+
+```dart
+PasswordChecklist(
+  controller: controller,
+  onValidationChanged: (_) {},
+  useThemeColors: true, // colorScheme.primary/error, AA contrast
+  compactIcons: true, // icon instead of Checkbox
+  neutralWhenEmpty: true, // no red before typing
+  showProgress: true, // "3 de 5 requisitos atendidos"
+  animationDuration: const Duration(milliseconds: 200),
+  unicodeLetters: true, // É, ç, Ω count as upper/lowercase
+  countGraphemes: true, // an emoji counts as 1 character
+  specialCharactersRegex: PasswordValidator.extendedSpecialCharactersRegex,
+  validAnnouncement: 'Password is valid',
+  invalidAnnouncement: 'Password is invalid',
+)
+```
+
+English messages are available in `PasswordChecklistEnglishMessages`.
+
+To validate without the widget, for example in a `TextFormField`:
+
+```dart
+const validator = PasswordValidator(minCharacters: 10);
+
+TextFormField(validator: validator.formFieldValidator);
+
+final result = validator.validate('Password1');
+result.isValid; // false
+result.failedRules; // [PasswordRuleType.specialCharacter]
+```
 
 ### Accessibility
 
 In the default layout, the indicator and message are merged into a single
-semantic node with checked/unchecked state. Text supports wrapping and 2.0 text
+semantic node with checked/unchecked state, without being announced as a
+disabled control. With `validAnnouncement`/`invalidAnnouncement`, screen
+readers are notified when overall validity changes. With `customIcon`, the same
+icon is shown for every state; prefer `customIconBuilder` with distinct icons.
+Text supports wrapping and 2.0 text
 scaling on narrow viewports. When using `itemBuilder`, the consumer is
 responsible for the semantics of the replacement content.
 
@@ -280,6 +360,17 @@ Contributions are welcome through
 | `crossAxisAlignment` | `CrossAxisAlignment` | `start` | 2.0.0 |
 | `mainAxisAlignment` | `MainAxisAlignment` | `start` | 2.0.0 |
 | `ruleOrder` | `List<PasswordRuleType>?` | `null` | 2.0.0 |
+| `unicodeLetters` | `bool` | `false` | 2.2.0 |
+| `countGraphemes` | `bool` | `false` | 2.2.0 |
+| `useThemeColors` | `bool` | `false` | 2.2.0 |
+| `neutralWhenEmpty` | `bool` | `false` | 2.2.0 |
+| `neutralColor` | `Color?` | `colorScheme.onSurfaceVariant` | 2.2.0 |
+| `animationDuration` | `Duration?` | `null` | 2.2.0 |
+| `showProgress` | `bool` | `false` | 2.2.0 |
+| `progressBuilder` | `Widget Function(int, int)?` | `null` | 2.2.0 |
+| `compactIcons` | `bool` | `false` | 2.2.0 |
+| `validAnnouncement` | `String?` | `null` | 2.2.0 |
+| `invalidAnnouncement` | `String?` | `null` | 2.2.0 |
 
 Consulte a [referência de API no pub.dev](https://pub.dev/documentation/password_check/latest/)
 para a documentação gerada.

@@ -95,6 +95,12 @@ class PasswordChecklist extends StatefulWidget {
   /// atendidas e o total. Since 2.2.0
   final Widget Function(int satisfied, int total)? progressBuilder;
 
+  /// Troca o Checkbox padrão por um ícone compacto (`Icons.check_circle` /
+  /// `Icons.cancel`), sem a área de toque de 48 px reservada pelo Checkbox.
+  /// [customIconBuilder] e [customIcon] continuam prevalecendo.
+  /// Default: false. Since 2.2.0
+  final bool compactIcons;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -121,6 +127,10 @@ class PasswordChecklist extends StatefulWidget {
 
   /// Ícone único para todos os itens. Se [customIconBuilder] existir,
   /// este é ignorado.
+  ///
+  /// Acessibilidade: como o mesmo ícone aparece em regras atendidas e não
+  /// atendidas, o estado fica indicado só pela cor e pelo peso do texto.
+  /// Prefira [customIconBuilder] com ícones distintos por estado.
   final Widget? customIcon;
 
   /// Ícone customizado por regra. Since 2.0.0
@@ -185,6 +195,7 @@ class PasswordChecklist extends StatefulWidget {
     this.animationDuration,
     this.showProgress = false,
     this.progressBuilder,
+    this.compactIcons = false,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -498,6 +509,14 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
 
     if (widget.customIcon != null) {
       return widget.customIcon!;
+    }
+
+    if (widget.compactIcons) {
+      return Icon(
+        isValid ? Icons.check_circle : Icons.cancel,
+        color: color,
+        size: 20,
+      );
     }
 
     return Checkbox(

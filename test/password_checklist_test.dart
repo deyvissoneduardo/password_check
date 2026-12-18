@@ -817,6 +817,40 @@ void main() {
       );
     });
 
+    testWidgets('compactIcons_troca_checkbox_por_icone', (tester) async {
+      controller.text = 'senha1';
+      Future<void> pump({required bool compact}) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkLowercase: false,
+              compactIcons: compact,
+            ),
+          ),
+        ),
+      );
+
+      await pump(compact: false);
+      final regularHeight = tester
+          .getSize(find.byType(PasswordChecklist))
+          .height;
+
+      await pump(compact: true);
+      expect(find.byType(Checkbox), findsNothing);
+      final valid = tester.widget<Icon>(find.byIcon(Icons.check_circle));
+      final invalid = tester.widget<Icon>(find.byIcon(Icons.cancel));
+      expect(valid.color, Colors.green);
+      expect(invalid.color, Colors.red);
+      expect(
+        tester.getSize(find.byType(PasswordChecklist)).height,
+        lessThan(regularHeight),
+      );
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

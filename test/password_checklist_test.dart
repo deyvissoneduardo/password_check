@@ -661,6 +661,66 @@ void main() {
       );
     });
 
+    testWidgets('neutralWhenEmpty_so_com_campo_vazio', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkUppercase: false,
+              checkLowercase: false,
+              neutralWhenEmpty: true,
+              neutralColor: Colors.grey,
+            ),
+          ),
+        ),
+      );
+      Color? color() => tester
+          .widget<Text>(find.text(PasswordChecklistMessages.number))
+          .style
+          ?.color;
+
+      expect(color(), Colors.grey);
+
+      controller.text = ' ';
+      await tester.pump();
+      expect(color(), Colors.red);
+
+      controller.text = '1';
+      await tester.pump();
+      expect(color(), Colors.green);
+
+      controller.text = '';
+      await tester.pump();
+      expect(color(), Colors.grey);
+    });
+
+    testWidgets('neutralColor_padrao_vem_do_tema', (tester) async {
+      final scheme = ColorScheme.fromSeed(seedColor: Colors.teal);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(colorScheme: scheme),
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              neutralWhenEmpty: true,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester
+            .widget<Text>(find.text(PasswordChecklistMessages.number))
+            .style
+            ?.color,
+        scheme.onSurfaceVariant,
+      );
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

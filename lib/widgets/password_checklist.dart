@@ -71,6 +71,15 @@ class PasswordChecklist extends StatefulWidget {
   /// Default: false. Since 2.2.0
   final bool useThemeColors;
 
+  /// Exibe as regras em [neutralColor] enquanto o campo está vazio, em vez
+  /// de mostrá-las como erro antes de o usuário digitar.
+  /// Default: false. Since 2.2.0
+  final bool neutralWhenEmpty;
+
+  /// Cor das regras com [neutralWhenEmpty] e campo vazio.
+  /// Default: `colorScheme.onSurfaceVariant` do tema. Since 2.2.0
+  final Color? neutralColor;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -156,6 +165,8 @@ class PasswordChecklist extends StatefulWidget {
     this.unicodeLetters = false,
     this.countGraphemes = false,
     this.useThemeColors = false,
+    this.neutralWhenEmpty = false,
+    this.neutralColor,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -198,6 +209,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   late PasswordValidationResult _result;
   bool? _lastIsValid;
   bool _hasEmitted = false;
+  bool _wasEmpty = true;
 
   PasswordValidator _buildValidator() => PasswordValidator(
     checkMinCharacters: widget.checkEightCharacters,
@@ -218,6 +230,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     _validator = _buildValidator();
     widget.controller.addListener(_checkPassword);
     _result = _validator.validate(widget.controller.text);
+    _wasEmpty = widget.controller.text.isEmpty;
     _lastIsValid = _result.isValid;
     // A emissão inicial é adiada para depois do frame: chamar o callback
     // durante o build do pai impediria o uso de setState nele.
@@ -233,9 +246,14 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   }
 
   void _checkPassword() {
-    final result = _validator.validate(widget.controller.text);
-    // Só reconstrói quando alguma regra muda de estado.
-    if (result != _result) {
+    final text = widget.controller.text;
+    final result = _validator.validate(text);
+    // Só reconstrói quando alguma regra muda de estado ou, com
+    // neutralWhenEmpty, quando o campo entra ou sai do estado vazio.
+    final emptinessChanged =
+        widget.neutralWhenEmpty && text.isEmpty != _wasEmpty;
+    _wasEmpty = text.isEmpty;
+    if (result != _result || emptinessChanged) {
       setState(() => _result = result);
     }
 
@@ -267,6 +285,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     if (controllerChanged) {
       oldWidget.controller.removeListener(_checkPassword);
       widget.controller.addListener(_checkPassword);
+      _wasEmpty = widget.controller.text.isEmpty;
     }
 
     final validator = _buildValidator();
@@ -373,7 +392,11 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
 
   Widget _buildItem(_RuleConfig config) {
     final scheme = widget.useThemeColors ? Theme.of(context).colorScheme : null;
-    final color = config.isValid
+    final isNeutral = widget.neutralWhenEmpty && widget.controller.text.isEmpty;
+    final color = isNeutral
+        ? (widget.neutralColor ??
+              Theme.of(context).colorScheme.onSurfaceVariant)
+        : config.isValid
         ? (widget.validColor ?? scheme?.primary ?? Colors.green)
         : (widget.invalidColor ?? scheme?.error ?? Colors.red);
 

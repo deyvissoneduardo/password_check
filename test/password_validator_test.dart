@@ -120,6 +120,48 @@ void main() {
       expect(graphemes.length('Ação'), 4);
     });
 
+    test('regex_especial_ampliada', () {
+      final extended = PasswordValidator(
+        specialCharactersRegex:
+            PasswordValidator.extendedSpecialCharactersRegex,
+      );
+      const missedByDefault = [
+        '-',
+        '_',
+        '+',
+        '=',
+        '[',
+        ']',
+        '/',
+        r'\',
+        ';',
+        "'",
+        '~',
+        '`',
+        '€',
+        '😀',
+      ];
+      for (final char in missedByDefault) {
+        expect(
+          validator.validate(char)[PasswordRuleType.specialCharacter],
+          isFalse,
+          reason: 'default 2.x: $char',
+        );
+        expect(
+          extended.validate(char)[PasswordRuleType.specialCharacter],
+          isTrue,
+          reason: 'ampliada: $char',
+        );
+      }
+      for (final char in ['a', 'Z', '1', ' ', 'É', 'ç']) {
+        expect(
+          extended.validate(char)[PasswordRuleType.specialCharacter],
+          isFalse,
+          reason: 'não especial: $char',
+        );
+      }
+    });
+
     test('form_field_validator', () {
       expect(validator.formFieldValidator('Senha123!'), isNull);
       expect(

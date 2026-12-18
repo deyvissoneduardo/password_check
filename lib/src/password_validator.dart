@@ -77,6 +77,18 @@ class PasswordValidator {
     r'[!@#$%^&*(),.?":{}|<>]',
   );
 
+  /// Regex ampliada: qualquer pontuação ou símbolo Unicode, incluindo
+  /// `- _ + = [ ] / \ ; ' ~ ``, `€` e emoji.
+  ///
+  /// Não é o default, para preservar o comportamento 2.x. Use em
+  /// [specialCharactersRegex] ou em [PasswordChecklist.specialCharactersRegex].
+  ///
+  /// Since 2.2.0
+  static final RegExp extendedSpecialCharactersRegex = RegExp(
+    r'[\p{P}\p{S}]',
+    unicode: true,
+  );
+
   static final RegExp _digit = RegExp(r'\d');
   static final RegExp _upper = RegExp(r'[A-Z]');
   static final RegExp _lower = RegExp(r'[a-z]');

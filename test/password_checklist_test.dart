@@ -748,7 +748,6 @@ void main() {
           label: PasswordChecklistMessages.number,
           hasCheckedState: true,
           isChecked: true,
-          hasEnabledState: true,
         ),
       );
       expect(
@@ -756,7 +755,47 @@ void main() {
         matchesSemantics(
           label: PasswordChecklistMessages.uppercase,
           hasCheckedState: true,
-          hasEnabledState: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('icone_customizado_expoe_estado', (tester) async {
+      final semantics = tester.ensureSemantics();
+      controller.text = 'senha1';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkLowercase: false,
+              customIcon: const Icon(Icons.star, semanticLabel: 'estrela'),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(PasswordChecklistMessages.number),
+        ),
+        matchesSemantics(
+          label: PasswordChecklistMessages.number,
+          hasCheckedState: true,
+          isChecked: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(PasswordChecklistMessages.uppercase),
+        ),
+        matchesSemantics(
+          label: PasswordChecklistMessages.uppercase,
+          hasCheckedState: true,
         ),
       );
       semantics.dispose();

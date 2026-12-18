@@ -354,14 +354,19 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     final icon = _buildIcon(config.type, config.isValid, color);
     final textStyle = _buildTextStyle(config.isValid, color);
 
+    // O indicador é decorativo: o estado vai no nó do item como "marcado"
+    // ou "não marcado", sem o "desativado" de um Checkbox sem onChanged.
     return MergeSemantics(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          icon,
-          const SizedBox(width: 8),
-          Expanded(child: Text(config.message, style: textStyle)),
-        ],
+      child: Semantics(
+        checked: config.isValid,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ExcludeSemantics(child: icon),
+            const SizedBox(width: 8),
+            Expanded(child: Text(config.message, style: textStyle)),
+          ],
+        ),
       ),
     );
   }

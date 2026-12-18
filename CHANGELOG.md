@@ -5,6 +5,22 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2026-12-18
+
+### Changed
+
+- Baseline atualizada para Flutter 3.50 e Dart 3.14.
+- Widgets Material passam a ser importados de
+  `package:material_ui/material_ui.dart`, substituindo
+  `package:flutter/material.dart`, descontinuado desde o Flutter 3.47.
+  Adicionada a dependência `material_ui: ^1.14.0`.
+- Matriz de CI atualizada para Flutter 3.50.0 e 3.50.3.
+
+### Compatibility
+
+- API pública, defaults visuais e precedência dos hooks 2.x foram preservados.
+- Projetos em Flutter anterior a 3.50 podem continuar usando a 2.1.0.
+
 ## [2.1.0] - 2026-07-27
 
 ### Changed

@@ -18,8 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.41.0
-          - 3.44.7
+          - 3.50.0
+          - 3.50.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -48,8 +48,8 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.41.0
-          - 3.44.7
+          - 3.50.0
+          - 3.50.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -78,8 +78,8 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.41.0
-          - 3.44.7
+          - 3.50.0
+          - 3.50.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -113,8 +113,8 @@ jobs:
       fail-fast: false
       matrix:
         flutter-version:
-          - 3.41.0
-          - 3.44.7
+          - 3.50.0
+          - 3.50.3
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

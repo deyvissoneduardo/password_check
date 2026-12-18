@@ -36,8 +36,8 @@ O `password_check` fornece o widget `PasswordChecklist`, que acompanha um
 inclui regras configuráveis, mensagens personalizadas, ordenação, builders de
 ícone e item, estilos e semântica acessível.
 
-A linha 2.x preserva a API pública existente. A versão 2.1.0 requer Flutter
-3.41 ou superior e Dart 3.11 ou superior.
+A linha 2.x preserva a API pública existente. A versão 2.2.0 requer Flutter
+3.50 ou superior e Dart 3.14 ou superior.
 
 Consulte o [exemplo completo](example/lib/main.dart), o
 [changelog](CHANGELOG.md) e a
@@ -147,8 +147,8 @@ Contribuições são bem-vindas por
 supports configurable rules, custom messages, ordering, icon and item builders,
 styles, and accessible semantics.
 
-The 2.x line preserves the existing public API. Version 2.1.0 requires Flutter
-3.41 or newer and Dart 3.11 or newer.
+The 2.x line preserves the existing public API. Version 2.2.0 requires Flutter
+3.50 or newer and Dart 3.14 or newer.
 
 See the [complete example](example/lib/main.dart), the
 [changelog](CHANGELOG.md), and the

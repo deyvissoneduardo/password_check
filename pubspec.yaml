@@ -1,6 +1,6 @@
 name: password_check
 description: A customizable and accessible Flutter checklist for real-time password validation.
-version: 2.1.0
+version: 2.2.0
 homepage: https://github.com/deyvissoneduardo/password_check.git
 repository: https://github.com/deyvissoneduardo/password_check
 issue_tracker: https://github.com/deyvissoneduardo/password_check/issues
@@ -12,12 +12,13 @@ topics:
   - accessibility
 
 environment:
-  sdk: '>=3.11.0 <4.0.0'
-  flutter: ">=3.41.0"
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

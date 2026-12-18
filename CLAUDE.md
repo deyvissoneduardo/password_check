@@ -10,11 +10,11 @@ padrão existente ao evoluir o package.
 
 ## Stack
 
-- Dart `>=3.11.0 <4.0.0`.
-- Flutter `>=3.41.0`.
-- Compatibilidade validada no CI com Flutter 3.41.0 e 3.44.7.
+- Dart `>=3.14.0 <4.0.0`.
+- Flutter `>=3.50.0`.
+- Compatibilidade validada no CI com Flutter 3.50.0 e 3.50.3.
 - Testes com `flutter_test` e análise estática com `flutter_lints`.
-- O package não possui dependências externas de produção além do Flutter.
+- O package não possui dependências externas de produção além do Flutter e do `material_ui`.
 - NÃO adicione dependências sem justificar a necessidade e obter aprovação.
 
 ## Como rodar

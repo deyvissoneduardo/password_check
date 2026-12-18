@@ -385,6 +385,24 @@ void main() {
       expect(events, [false, true, false]);
     });
 
+    testWidgets('permite_setState_no_callback', (tester) async {
+      controller.text = 'Senha123!';
+      final host = GlobalKey<_SetStateHostState>();
+
+      await tester.pumpWidget(_SetStateHost(key: host, controller: controller));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('valid=true'), findsOneWidget);
+
+      host.currentState!.setMinCharacters(20);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('valid=false'), findsOneWidget);
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 
@@ -604,4 +622,38 @@ void main() {
       semantics.dispose();
     });
   });
+}
+
+class _SetStateHost extends StatefulWidget {
+  const _SetStateHost({super.key, required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  State<_SetStateHost> createState() => _SetStateHostState();
+}
+
+class _SetStateHostState extends State<_SetStateHost> {
+  bool valid = false;
+  int minCharacters = 8;
+
+  void setMinCharacters(int value) => setState(() => minCharacters = value);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            Text('valid=$valid'),
+            PasswordChecklist(
+              controller: widget.controller,
+              minCharacters: minCharacters,
+              onValidationChanged: (v) => setState(() => valid = v),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

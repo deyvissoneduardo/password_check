@@ -174,8 +174,19 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   void initState() {
     super.initState();
     widget.controller.addListener(_checkPassword);
-    final isValid = _calculateValidation();
-    _lastIsValid = isValid;
+    _lastIsValid = _calculateValidation();
+    // A emissão inicial é adiada para depois do frame: chamar o callback
+    // durante o build do pai impediria o uso de setState nele.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _hasEmitted) return;
+      _emit(_lastIsValid!);
+    });
+  }
+
+  bool _hasEmitted = false;
+
+  void _emit(bool isValid) {
+    _hasEmitted = true;
     widget.onValidationChanged(isValid);
   }
 
@@ -187,7 +198,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
 
     if (isValid != _lastIsValid) {
       _lastIsValid = isValid;
-      widget.onValidationChanged(isValid);
+      _emit(isValid);
     }
   }
 
@@ -230,7 +241,15 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     }
 
     if (controllerChanged || _validationConfigurationChanged(oldWidget)) {
-      _checkPassword();
+      // didUpdateWidget roda durante o build do pai: o rebuild já está
+      // agendado e o callback só pode ser chamado depois do frame.
+      final isValid = _calculateValidation();
+      if (isValid != _lastIsValid) {
+        _lastIsValid = isValid;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _lastIsValid == isValid) _emit(isValid);
+        });
+      }
     }
   }
 

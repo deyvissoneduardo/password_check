@@ -62,6 +62,15 @@ class PasswordChecklist extends StatefulWidget {
   /// Since 2.2.0
   final bool countGraphemes;
 
+  /// Usa `colorScheme.primary` (atendida) e `colorScheme.error` (não
+  /// atendida) do tema como cores padrão, em vez de `Colors.green` e
+  /// `Colors.red`. As cores do tema Material 3 seguem contraste AA sobre a
+  /// superfície; os defaults 2.x ficam abaixo de 4,5:1 sobre branco.
+  ///
+  /// [validColor] e [invalidColor] continuam tendo precedência.
+  /// Default: false. Since 2.2.0
+  final bool useThemeColors;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -146,6 +155,7 @@ class PasswordChecklist extends StatefulWidget {
     this.specialCharactersRegex,
     this.unicodeLetters = false,
     this.countGraphemes = false,
+    this.useThemeColors = false,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -362,9 +372,10 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   }
 
   Widget _buildItem(_RuleConfig config) {
+    final scheme = widget.useThemeColors ? Theme.of(context).colorScheme : null;
     final color = config.isValid
-        ? (widget.validColor ?? Colors.green)
-        : (widget.invalidColor ?? Colors.red);
+        ? (widget.validColor ?? scheme?.primary ?? Colors.green)
+        : (widget.invalidColor ?? scheme?.error ?? Colors.red);
 
     final item = PasswordRuleItem(
       ruleType: config.type,

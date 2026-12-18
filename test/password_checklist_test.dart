@@ -582,6 +582,85 @@ void main() {
       expect(tester.takeAnnouncements(), isEmpty);
     });
 
+    testWidgets('useThemeColors_usa_colorScheme', (tester) async {
+      controller.text = 'senha1';
+      final semantics = tester.ensureSemantics();
+
+      for (final brightness in Brightness.values) {
+        final scheme = ColorScheme.fromSeed(
+          seedColor: Colors.purple,
+          brightness: brightness,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            themeAnimationDuration: Duration.zero,
+            theme: ThemeData(colorScheme: scheme),
+            home: Scaffold(
+              body: PasswordChecklist(
+                controller: controller,
+                onValidationChanged: (_) {},
+                checkEightCharacters: false,
+                checkSpecialCharacter: false,
+                checkLowercase: false,
+                useThemeColors: true,
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          tester
+              .widget<Text>(find.text(PasswordChecklistMessages.number))
+              .style
+              ?.color,
+          scheme.primary,
+        );
+        expect(
+          tester
+              .widget<Text>(find.text(PasswordChecklistMessages.uppercase))
+              .style
+              ?.color,
+          scheme.error,
+        );
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('cores_explicitas_prevalecem_sobre_tema', (tester) async {
+      controller.text = 'senha1';
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkLowercase: false,
+              useThemeColors: true,
+              validColor: Colors.blue,
+              invalidColor: Colors.orange,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester
+            .widget<Text>(find.text(PasswordChecklistMessages.number))
+            .style
+            ?.color,
+        Colors.blue,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text(PasswordChecklistMessages.uppercase))
+            .style
+            ?.color,
+        Colors.orange,
+      );
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

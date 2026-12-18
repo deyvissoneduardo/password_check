@@ -48,3 +48,31 @@ class PasswordChecklistMessages {
   /// Mensagem para não apenas números.
   static const String notOnlyNumbers = 'Não deve conter apenas números';
 }
+
+/// Mensagens prontas em inglês (en).
+///
+/// Passe-as nos parâmetros de mensagem do [PasswordChecklist], por exemplo
+/// `numberMessage: PasswordChecklistEnglishMessages.number`.
+///
+/// Since 2.2.0
+class PasswordChecklistEnglishMessages {
+  const PasswordChecklistEnglishMessages._();
+
+  /// Mensagem para comprimento mínimo.
+  static String minCharacters(int min) => 'Must be at least $min characters';
+
+  /// Mensagem para caractere especial.
+  static const String specialCharacter = 'Must contain a special character';
+
+  /// Mensagem para número.
+  static const String number = 'Must contain a number';
+
+  /// Mensagem para maiúscula.
+  static const String uppercase = 'Must contain an uppercase letter';
+
+  /// Mensagem para minúscula.
+  static const String lowercase = 'Must contain a lowercase letter';
+
+  /// Mensagem para não apenas números.
+  static const String notOnlyNumbers = 'Must not contain only numbers';
+}

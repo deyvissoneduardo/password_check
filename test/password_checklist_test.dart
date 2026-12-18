@@ -508,6 +508,41 @@ void main() {
       expect(events, [false, true]);
     });
 
+    testWidgets('mensagens_em_ingles', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              checkOnlyNumbers: true,
+              minCharacters: 10,
+              eightCharactersMessage:
+                  PasswordChecklistEnglishMessages.minCharacters(10),
+              specialCharacterMessage:
+                  PasswordChecklistEnglishMessages.specialCharacter,
+              numberMessage: PasswordChecklistEnglishMessages.number,
+              uppercaseMessage: PasswordChecklistEnglishMessages.uppercase,
+              lowercaseMessage: PasswordChecklistEnglishMessages.lowercase,
+              onlyNumbersMessage:
+                  PasswordChecklistEnglishMessages.notOnlyNumbers,
+            ),
+          ),
+        ),
+      );
+
+      for (final message in [
+        'Must be at least 10 characters',
+        'Must contain a special character',
+        'Must contain a number',
+        'Must contain an uppercase letter',
+        'Must contain a lowercase letter',
+        'Must not contain only numbers',
+      ]) {
+        expect(find.text(message), findsOneWidget);
+      }
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import 'password_rule.dart';
 
@@ -27,6 +28,7 @@ class PasswordValidator {
     this.minCharacters = 8,
     this.specialCharactersRegex,
     this.unicodeLetters = false,
+    this.countGraphemes = false,
   });
 
   /// Verifica comprimento mínimo.
@@ -62,6 +64,14 @@ class PasswordValidator {
   /// Since 2.2.0
   final bool unicodeLetters;
 
+  /// Conta o comprimento por símbolo visível (grapheme cluster) em vez de
+  /// unidades UTF-16. Com true, `'😀'` conta como 1 caractere, e não 2.
+  ///
+  /// Default false: usa `String.length`, como na linha 2.x.
+  ///
+  /// Since 2.2.0
+  final bool countGraphemes;
+
   /// Regex padrão de caracteres especiais: `!@#$%^&*(),.?":{}|<>`.
   static final RegExp defaultSpecialCharactersRegex = RegExp(
     r'[!@#$%^&*(),.?":{}|<>]',
@@ -74,6 +84,10 @@ class PasswordValidator {
   static final RegExp _unicodeUpper = RegExp(r'\p{Lu}', unicode: true);
   static final RegExp _unicodeLower = RegExp(r'\p{Ll}', unicode: true);
 
+  /// Comprimento de [password] conforme [countGraphemes].
+  int length(String password) =>
+      countGraphemes ? password.characters.length : password.length;
+
   /// Avalia [password] contra as regras habilitadas.
   PasswordValidationResult validate(String password) {
     final special = specialCharactersRegex ?? defaultSpecialCharactersRegex;
@@ -81,7 +95,7 @@ class PasswordValidator {
     final lower = unicodeLetters ? _unicodeLower : _lower;
     return PasswordValidationResult._({
       if (checkMinCharacters)
-        PasswordRuleType.minCharacters: password.length >= minCharacters,
+        PasswordRuleType.minCharacters: length(password) >= minCharacters,
       if (checkSpecialCharacter)
         PasswordRuleType.specialCharacter: special.hasMatch(password),
       if (checkNumber) PasswordRuleType.number: _digit.hasMatch(password),
@@ -125,6 +139,7 @@ class PasswordValidator {
       other.checkOnlyNumbers == checkOnlyNumbers &&
       other.minCharacters == minCharacters &&
       other.unicodeLetters == unicodeLetters &&
+      other.countGraphemes == countGraphemes &&
       _sameRegex(other.specialCharactersRegex, specialCharactersRegex);
 
   @override
@@ -137,6 +152,7 @@ class PasswordValidator {
     checkOnlyNumbers,
     minCharacters,
     unicodeLetters,
+    countGraphemes,
     specialCharactersRegex?.pattern,
   );
 

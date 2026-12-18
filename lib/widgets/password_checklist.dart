@@ -56,6 +56,11 @@ class PasswordChecklist extends StatefulWidget {
   /// Since 2.2.0
   final bool unicodeLetters;
 
+  /// Conta o comprimento mínimo por símbolo visível, de modo que um emoji
+  /// conte como 1 caractere. Default: false (`String.length`).
+  /// Since 2.2.0
+  final bool countGraphemes;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -128,6 +133,7 @@ class PasswordChecklist extends StatefulWidget {
     this.minCharacters = 8,
     this.specialCharactersRegex,
     this.unicodeLetters = false,
+    this.countGraphemes = false,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -179,6 +185,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     minCharacters: widget.minCharacters,
     specialCharactersRegex: widget.specialCharactersRegex,
     unicodeLetters: widget.unicodeLetters,
+    countGraphemes: widget.countGraphemes,
   );
 
   @override

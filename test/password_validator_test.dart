@@ -97,6 +97,29 @@ void main() {
       expect(unicode.validate('123')[PasswordRuleType.lowercase], isFalse);
     });
 
+    test('emoji_por_grapheme_opt_in', () {
+      const legacy = PasswordValidator(minCharacters: 8);
+      const graphemes = PasswordValidator(
+        minCharacters: 8,
+        countGraphemes: true,
+      );
+      const fourEmojis = '😀😀😀😀';
+      const family = '👨‍👩‍👧';
+
+      expect(legacy.length(fourEmojis), 8);
+      expect(
+        legacy.validate(fourEmojis)[PasswordRuleType.minCharacters],
+        isTrue,
+      );
+      expect(graphemes.length(fourEmojis), 4);
+      expect(
+        graphemes.validate(fourEmojis)[PasswordRuleType.minCharacters],
+        isFalse,
+      );
+      expect(graphemes.length(family), 1);
+      expect(graphemes.length('Ação'), 4);
+    });
+
     test('form_field_validator', () {
       expect(validator.formFieldValidator('Senha123!'), isNull);
       expect(

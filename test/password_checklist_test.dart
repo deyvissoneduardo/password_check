@@ -851,6 +851,64 @@ void main() {
       );
     });
 
+    testWidgets('colar_senha_emite_uma_vez', (tester) async {
+      final events = <bool>[];
+      await pumpChecklist(tester, onValidationChanged: events.add);
+
+      controller.text = 'Senha123!';
+      await tester.pump();
+      controller.text = '';
+      await tester.pump();
+
+      expect(events, [false, true, false]);
+      expect(find.byType(Checkbox), findsNWidgets(5));
+    });
+
+    testWidgets('troca_de_controller_revalida', (tester) async {
+      final other = TextEditingController(text: 'Senha123!');
+      addTearDown(other.dispose);
+      final events = <bool>[];
+      Future<void> pump(TextEditingController c) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: c,
+              onValidationChanged: events.add,
+            ),
+          ),
+        ),
+      );
+
+      await pump(controller);
+      await pump(other);
+      await tester.pump();
+      expect(events, [false, true]);
+
+      controller.text = 'abc';
+      await tester.pump();
+      expect(events, [false, true]);
+
+      other.text = 'x';
+      await tester.pump();
+      expect(events, [false, true, false]);
+    });
+
+    testWidgets('espacos_e_emoji_no_widget', (tester) async {
+      controller.text = '       😀';
+      await pumpChecklist(tester);
+      final checkbox = tester.widget<Checkbox>(
+        find.descendant(
+          of: find.widgetWithText(
+            Row,
+            PasswordChecklistMessages.minCharacters(8),
+          ),
+          matching: find.byType(Checkbox),
+        ),
+      );
+      expect(checkbox.value, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

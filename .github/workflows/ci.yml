@@ -40,6 +40,9 @@ jobs:
       - name: Analyze example
         working-directory: example
         run: flutter analyze
+      - name: Test example
+        working-directory: example
+        run: flutter test
 
   build-web:
     name: Build Web (Flutter ${{ matrix.flutter-version }})

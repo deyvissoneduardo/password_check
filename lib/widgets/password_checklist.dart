@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 import '../src/password_rule.dart';
 import '../src/validation_item.dart';
@@ -301,6 +302,20 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     super.dispose();
   }
 
+  List<PasswordRuleType>? _cachedOrder;
+  Map<PasswordRuleType, int> _cachedOrderIndex = const {};
+
+  /// Índice de ordenação, recalculado só quando [PasswordChecklist.ruleOrder]
+  /// muda de conteúdo.
+  Map<PasswordRuleType, int> _orderIndex() {
+    final order = widget.ruleOrder ?? PasswordChecklist.defaultRuleOrder;
+    if (_cachedOrder == null || !listEquals(_cachedOrder, order)) {
+      _cachedOrder = List.unmodifiable(order);
+      _cachedOrderIndex = {for (var i = 0; i < order.length; i++) order[i]: i};
+    }
+    return _cachedOrderIndex;
+  }
+
   List<_RuleConfig> _getOrderedRules() {
     final rules = <_RuleConfig>[];
 
@@ -349,8 +364,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
       widget.onlyNumbersMessage ?? PasswordChecklistMessages.notOnlyNumbers,
     );
 
-    final order = widget.ruleOrder ?? PasswordChecklist.defaultRuleOrder;
-    final orderMap = {for (var i = 0; i < order.length; i++) order[i]: i};
+    final orderMap = _orderIndex();
     rules.sort((a, b) {
       final ia = orderMap[a.type] ?? 999;
       final ib = orderMap[b.type] ?? 999;

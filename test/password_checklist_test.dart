@@ -442,6 +442,47 @@ void main() {
       expect(find.text('lowercase:false'), findsOneWidget);
     });
 
+    testWidgets('reordena_quando_ruleOrder_muda', (tester) async {
+      final order = [PasswordRuleType.number, PasswordRuleType.uppercase];
+      Future<void> pump(List<PasswordRuleType> ruleOrder) {
+        return tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: PasswordChecklist(
+                controller: controller,
+                onValidationChanged: (_) {},
+                checkEightCharacters: false,
+                checkSpecialCharacter: false,
+                checkLowercase: false,
+                ruleOrder: ruleOrder,
+              ),
+            ),
+          ),
+        );
+      }
+
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+
+      await pump(order);
+      expect(
+        y(PasswordChecklistMessages.number),
+        lessThan(y(PasswordChecklistMessages.uppercase)),
+      );
+
+      await pump(order.reversed.toList());
+      expect(
+        y(PasswordChecklistMessages.uppercase),
+        lessThan(y(PasswordChecklistMessages.number)),
+      );
+
+      order.setAll(0, [PasswordRuleType.number, PasswordRuleType.uppercase]);
+      await pump(order);
+      expect(
+        y(PasswordChecklistMessages.number),
+        lessThan(y(PasswordChecklistMessages.uppercase)),
+      );
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

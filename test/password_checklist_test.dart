@@ -543,6 +543,45 @@ void main() {
       }
     });
 
+    testWidgets('anuncia_mudanca_de_validade', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              validAnnouncement: 'Senha válida',
+              invalidAnnouncement: 'Senha inválida',
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeAnnouncements(), isEmpty);
+
+      controller.text = 'Senha';
+      await tester.pump();
+      expect(tester.takeAnnouncements(), isEmpty);
+
+      controller.text = 'Senha123!';
+      await tester.pump();
+      expect(tester.takeAnnouncements().map((a) => a.message), [
+        'Senha válida',
+      ]);
+
+      controller.text = 'Senha123';
+      await tester.pump();
+      expect(tester.takeAnnouncements().map((a) => a.message), [
+        'Senha inválida',
+      ]);
+    });
+
+    testWidgets('nao_anuncia_por_padrao', (tester) async {
+      await pumpChecklist(tester);
+      controller.text = 'Senha123!';
+      await tester.pump();
+      expect(tester.takeAnnouncements(), isEmpty);
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

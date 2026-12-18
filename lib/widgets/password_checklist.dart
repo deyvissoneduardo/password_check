@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/semantics.dart' show SemanticsService;
 
 import '../src/password_rule.dart';
 import '../src/password_validator.dart';
@@ -117,6 +118,17 @@ class PasswordChecklist extends StatefulWidget {
   /// Alinhamento principal da coluna. Since 2.0.0
   final MainAxisAlignment mainAxisAlignment;
 
+  /// Anúncio para leitores de tela quando a senha passa a ser válida.
+  ///
+  /// Se null (default), nada é anunciado. O anúncio só ocorre na mudança
+  /// da validade geral, nunca a cada tecla nem na exibição inicial.
+  /// Since 2.2.0
+  final String? validAnnouncement;
+
+  /// Anúncio para leitores de tela quando a senha deixa de ser válida.
+  /// Se null (default), nada é anunciado. Since 2.2.0
+  final String? invalidAnnouncement;
+
   /// Ordem das regras exibidas. Se null, usa a ordem padrão. Since 2.0.0
   final List<PasswordRuleType>? ruleOrder;
 
@@ -153,6 +165,8 @@ class PasswordChecklist extends StatefulWidget {
     this.crossAxisAlignment = CrossAxisAlignment.start,
     this.mainAxisAlignment = MainAxisAlignment.start,
     this.ruleOrder,
+    this.validAnnouncement,
+    this.invalidAnnouncement,
   }) : super();
 
   /// Ordem padrão das regras.
@@ -219,7 +233,20 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     if (isValid != _lastIsValid) {
       _lastIsValid = isValid;
       _emit(isValid);
+      _announce(isValid);
     }
+  }
+
+  void _announce(bool isValid) {
+    final message = isValid
+        ? widget.validAnnouncement
+        : widget.invalidAnnouncement;
+    if (message == null || !mounted) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
   }
 
   @override

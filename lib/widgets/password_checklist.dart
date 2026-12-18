@@ -87,6 +87,14 @@ class PasswordChecklist extends StatefulWidget {
   /// (`MediaQuery.disableAnimations`). Since 2.2.0
   final Duration? animationDuration;
 
+  /// Exibe acima das regras quantas foram atendidas, por exemplo
+  /// "3 de 5 requisitos atendidos". Default: false. Since 2.2.0
+  final bool showProgress;
+
+  /// Substitui o indicador de [showProgress]. Recebe a quantidade de regras
+  /// atendidas e o total. Since 2.2.0
+  final Widget Function(int satisfied, int total)? progressBuilder;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -175,6 +183,8 @@ class PasswordChecklist extends StatefulWidget {
     this.neutralWhenEmpty = false,
     this.neutralColor,
     this.animationDuration,
+    this.showProgress = false,
+    this.progressBuilder,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -373,8 +383,20 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     final rules = _getOrderedRules();
     final children = <Widget>[];
 
+    if (widget.showProgress && rules.isNotEmpty) {
+      final satisfied = _result.satisfiedCount;
+      final total = rules.length;
+      children.add(
+        widget.progressBuilder?.call(satisfied, total) ??
+            Text(
+              PasswordChecklistMessages.progress(satisfied, total),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+      );
+    }
+
     for (var i = 0; i < rules.length; i++) {
-      if (i > 0) {
+      if (children.isNotEmpty) {
         children.add(SizedBox(height: widget.itemSpacing));
       }
       children.add(_buildItem(rules[i]));

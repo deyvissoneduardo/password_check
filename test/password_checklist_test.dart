@@ -782,6 +782,41 @@ void main() {
       });
     });
 
+    testWidgets('showProgress_exibe_contagem', (tester) async {
+      Future<void> pump({
+        Widget Function(int, int)? builder,
+        bool show = true,
+      }) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: (_) {},
+              showProgress: show,
+              progressBuilder: builder,
+            ),
+          ),
+        ),
+      );
+
+      await pump(show: false);
+      expect(find.textContaining('requisitos atendidos'), findsNothing);
+
+      await pump();
+      expect(find.text('0 de 5 requisitos atendidos'), findsOneWidget);
+
+      controller.text = 'senha1';
+      await tester.pump();
+      expect(find.text('2 de 5 requisitos atendidos'), findsOneWidget);
+
+      await pump(builder: (s, t) => Text('$s/$t'));
+      expect(find.text('2/5'), findsOneWidget);
+      expect(
+        PasswordChecklistEnglishMessages.progress(2, 5),
+        '2 of 5 requirements met',
+      );
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

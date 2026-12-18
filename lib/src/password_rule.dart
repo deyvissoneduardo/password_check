@@ -47,6 +47,10 @@ class PasswordChecklistMessages {
 
   /// Mensagem para não apenas números.
   static const String notOnlyNumbers = 'Não deve conter apenas números';
+
+  /// Texto do indicador de progresso. Since 2.2.0
+  static String progress(int satisfied, int total) =>
+      '$satisfied de $total requisitos atendidos';
 }
 
 /// Mensagens prontas em inglês (en).
@@ -75,4 +79,8 @@ class PasswordChecklistEnglishMessages {
 
   /// Mensagem para não apenas números.
   static const String notOnlyNumbers = 'Must not contain only numbers';
+
+  /// Texto do indicador de progresso. Since 2.2.0
+  static String progress(int satisfied, int total) =>
+      '$satisfied of $total requirements met';
 }

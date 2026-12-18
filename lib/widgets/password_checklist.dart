@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
 import '../src/password_rule.dart';
+import '../src/password_validator.dart';
 import '../src/validation_item.dart';
 
 /// Widget de checklist para validação de senha em tempo real.
@@ -109,8 +110,6 @@ class PasswordChecklist extends StatefulWidget {
   /// Ordem das regras exibidas. Se null, usa a ordem padrão. Since 2.0.0
   final List<PasswordRuleType>? ruleOrder;
 
-  static const String _defaultSpecialRegex = r'[!@#$%^&*(),.?":{}|<>]';
-
   const PasswordChecklist({
     super.key,
     required this.controller,
@@ -159,29 +158,29 @@ class PasswordChecklist extends StatefulWidget {
 }
 
 class _PasswordChecklistState extends State<PasswordChecklist> {
-  bool _hasMinCharacters = false;
-  bool _hasSpecialCharacter = false;
-  bool _hasNumber = false;
-  bool _hasUppercase = false;
-  bool _hasLowercase = false;
-  bool _isOnlyNumbers = false;
+  late PasswordValidator _validator;
+  late PasswordValidationResult _result;
   bool? _lastIsValid;
+  bool _hasEmitted = false;
 
-  static final RegExp _defaultSpecial = RegExp(
-    PasswordChecklist._defaultSpecialRegex,
+  PasswordValidator _buildValidator() => PasswordValidator(
+    checkMinCharacters: widget.checkEightCharacters,
+    checkSpecialCharacter: widget.checkSpecialCharacter,
+    checkNumber: widget.checkNumber,
+    checkUppercase: widget.checkUppercase,
+    checkLowercase: widget.checkLowercase,
+    checkOnlyNumbers: widget.checkOnlyNumbers,
+    minCharacters: widget.minCharacters,
+    specialCharactersRegex: widget.specialCharactersRegex,
   );
-  static final RegExp _digit = RegExp(r'\d');
-  static final RegExp _upper = RegExp(r'[A-Z]');
-  static final RegExp _lower = RegExp(r'[a-z]');
-  static final RegExp _onlyDigits = RegExp(r'^\d+$');
-
-  RegExp get _specialRegex => widget.specialCharactersRegex ?? _defaultSpecial;
 
   @override
   void initState() {
     super.initState();
+    _validator = _buildValidator();
     widget.controller.addListener(_checkPassword);
-    _lastIsValid = _calculateValidation();
+    _result = _validator.validate(widget.controller.text);
+    _lastIsValid = _result.isValid;
     // A emissão inicial é adiada para depois do frame: chamar o callback
     // durante o build do pai impediria o uso de setState nele.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -190,59 +189,23 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     });
   }
 
-  bool _hasEmitted = false;
-
   void _emit(bool isValid) {
     _hasEmitted = true;
     widget.onValidationChanged(isValid);
   }
 
   void _checkPassword() {
-    final before = _rulesSnapshot();
-    final isValid = _calculateValidation();
+    final result = _validator.validate(widget.controller.text);
     // Só reconstrói quando alguma regra muda de estado.
-    if (_rulesSnapshot() != before) {
-      setState(() {});
+    if (result != _result) {
+      setState(() => _result = result);
     }
 
+    final isValid = result.isValid;
     if (isValid != _lastIsValid) {
       _lastIsValid = isValid;
       _emit(isValid);
     }
-  }
-
-  int _rulesSnapshot() =>
-      (_hasMinCharacters ? 1 : 0) |
-      (_hasSpecialCharacter ? 2 : 0) |
-      (_hasNumber ? 4 : 0) |
-      (_hasUppercase ? 8 : 0) |
-      (_hasLowercase ? 16 : 0) |
-      (_isOnlyNumbers ? 32 : 0);
-
-  bool _calculateValidation() {
-    final password = widget.controller.text;
-
-    _hasMinCharacters =
-        widget.checkEightCharacters && password.length >= widget.minCharacters;
-    _hasSpecialCharacter =
-        widget.checkSpecialCharacter && _specialRegex.hasMatch(password);
-    _hasNumber = widget.checkNumber && _digit.hasMatch(password);
-    _hasUppercase = widget.checkUppercase && _upper.hasMatch(password);
-    _hasLowercase = widget.checkLowercase && _lower.hasMatch(password);
-    _isOnlyNumbers =
-        widget.checkOnlyNumbers &&
-        password.isNotEmpty &&
-        _onlyDigits.hasMatch(password);
-
-    final checks = <bool>[
-      if (widget.checkEightCharacters) _hasMinCharacters,
-      if (widget.checkSpecialCharacter) _hasSpecialCharacter,
-      if (widget.checkNumber) _hasNumber,
-      if (widget.checkUppercase) _hasUppercase,
-      if (widget.checkLowercase) _hasLowercase,
-      if (widget.checkOnlyNumbers) !_isOnlyNumbers,
-    ];
-    return checks.isEmpty || checks.every((check) => check);
   }
 
   @override
@@ -255,10 +218,13 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
       widget.controller.addListener(_checkPassword);
     }
 
-    if (controllerChanged || _validationConfigurationChanged(oldWidget)) {
+    final validator = _buildValidator();
+    if (controllerChanged || validator != _validator) {
+      _validator = validator;
       // didUpdateWidget roda durante o build do pai: o rebuild já está
       // agendado e o callback só pode ser chamado depois do frame.
-      final isValid = _calculateValidation();
+      _result = _validator.validate(widget.controller.text);
+      final isValid = _result.isValid;
       if (isValid != _lastIsValid) {
         _lastIsValid = isValid;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -266,34 +232,6 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
         });
       }
     }
-  }
-
-  bool _validationConfigurationChanged(PasswordChecklist oldWidget) {
-    return oldWidget.checkEightCharacters != widget.checkEightCharacters ||
-        oldWidget.checkSpecialCharacter != widget.checkSpecialCharacter ||
-        oldWidget.checkNumber != widget.checkNumber ||
-        oldWidget.checkUppercase != widget.checkUppercase ||
-        oldWidget.checkLowercase != widget.checkLowercase ||
-        oldWidget.checkOnlyNumbers != widget.checkOnlyNumbers ||
-        oldWidget.minCharacters != widget.minCharacters ||
-        !_sameRegex(
-          oldWidget.specialCharactersRegex,
-          widget.specialCharactersRegex,
-        );
-  }
-
-  bool _sameRegex(RegExp? previous, RegExp? current) {
-    if (identical(previous, current)) {
-      return true;
-    }
-    if (previous == null || current == null) {
-      return false;
-    }
-    return previous.pattern == current.pattern &&
-        previous.isCaseSensitive == current.isCaseSensitive &&
-        previous.isMultiLine == current.isMultiLine &&
-        previous.isDotAll == current.isDotAll &&
-        previous.isUnicode == current.isUnicode;
   }
 
   @override
@@ -319,50 +257,28 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   List<_RuleConfig> _getOrderedRules() {
     final rules = <_RuleConfig>[];
 
-    void add(PasswordRuleType type, bool enabled, bool value, String message) {
-      if (enabled) {
-        rules.add(_RuleConfig(type: type, isValid: value, message: message));
-      }
-    }
+    String messageFor(PasswordRuleType type) => switch (type) {
+      PasswordRuleType.minCharacters =>
+        widget.eightCharactersMessage ??
+            PasswordChecklistMessages.minCharacters(widget.minCharacters),
+      PasswordRuleType.specialCharacter =>
+        widget.specialCharacterMessage ??
+            PasswordChecklistMessages.specialCharacter,
+      PasswordRuleType.number =>
+        widget.numberMessage ?? PasswordChecklistMessages.number,
+      PasswordRuleType.uppercase =>
+        widget.uppercaseMessage ?? PasswordChecklistMessages.uppercase,
+      PasswordRuleType.lowercase =>
+        widget.lowercaseMessage ?? PasswordChecklistMessages.lowercase,
+      PasswordRuleType.notOnlyNumbers =>
+        widget.onlyNumbersMessage ?? PasswordChecklistMessages.notOnlyNumbers,
+    };
 
-    add(
-      PasswordRuleType.minCharacters,
-      widget.checkEightCharacters,
-      _hasMinCharacters,
-      widget.eightCharactersMessage ??
-          PasswordChecklistMessages.minCharacters(widget.minCharacters),
-    );
-    add(
-      PasswordRuleType.specialCharacter,
-      widget.checkSpecialCharacter,
-      _hasSpecialCharacter,
-      widget.specialCharacterMessage ??
-          PasswordChecklistMessages.specialCharacter,
-    );
-    add(
-      PasswordRuleType.number,
-      widget.checkNumber,
-      _hasNumber,
-      widget.numberMessage ?? PasswordChecklistMessages.number,
-    );
-    add(
-      PasswordRuleType.uppercase,
-      widget.checkUppercase,
-      _hasUppercase,
-      widget.uppercaseMessage ?? PasswordChecklistMessages.uppercase,
-    );
-    add(
-      PasswordRuleType.lowercase,
-      widget.checkLowercase,
-      _hasLowercase,
-      widget.lowercaseMessage ?? PasswordChecklistMessages.lowercase,
-    );
-    add(
-      PasswordRuleType.notOnlyNumbers,
-      widget.checkOnlyNumbers,
-      !_isOnlyNumbers,
-      widget.onlyNumbersMessage ?? PasswordChecklistMessages.notOnlyNumbers,
-    );
+    for (final MapEntry(key: type, value: isValid) in _result.rules.entries) {
+      rules.add(
+        _RuleConfig(type: type, isValid: isValid, message: messageFor(type)),
+      );
+    }
 
     final orderMap = _orderIndex();
     rules.sort((a, b) {

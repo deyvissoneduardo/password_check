@@ -51,6 +51,11 @@ class PasswordChecklist extends StatefulWidget {
   /// Since 2.0.0
   final RegExp? specialCharactersRegex;
 
+  /// Reconhece letras acentuadas e de outros alfabetos nas regras de
+  /// maiúscula e minúscula. Default: false (apenas `A-Z`/`a-z`).
+  /// Since 2.2.0
+  final bool unicodeLetters;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -122,6 +127,7 @@ class PasswordChecklist extends StatefulWidget {
     this.checkOnlyNumbers = false,
     this.minCharacters = 8,
     this.specialCharactersRegex,
+    this.unicodeLetters = false,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -172,6 +178,7 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
     checkOnlyNumbers: widget.checkOnlyNumbers,
     minCharacters: widget.minCharacters,
     specialCharactersRegex: widget.specialCharactersRegex,
+    unicodeLetters: widget.unicodeLetters,
   );
 
   @override

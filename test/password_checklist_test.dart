@@ -483,6 +483,31 @@ void main() {
       );
     });
 
+    testWidgets('unicodeLetters_reconhece_acentos', (tester) async {
+      controller.text = 'ÉÇÃ';
+      final events = <bool>[];
+      Future<void> pump({required bool unicode}) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PasswordChecklist(
+              controller: controller,
+              onValidationChanged: events.add,
+              checkEightCharacters: false,
+              checkSpecialCharacter: false,
+              checkNumber: false,
+              checkLowercase: false,
+              unicodeLetters: unicode,
+            ),
+          ),
+        ),
+      );
+
+      await pump(unicode: false);
+      await pump(unicode: true);
+      await tester.pump();
+      expect(events, [false, true]);
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 

@@ -84,6 +84,19 @@ void main() {
       expect(custom.validate('!')[PasswordRuleType.specialCharacter], isFalse);
     });
 
+    test('letras_unicode_opt_in', () {
+      final ascii = validator.validate('ÉÇÃ çã');
+      expect(ascii[PasswordRuleType.uppercase], isFalse);
+      expect(ascii[PasswordRuleType.lowercase], isFalse);
+
+      const unicode = PasswordValidator(unicodeLetters: true);
+      final result = unicode.validate('ÉÇÃ çã');
+      expect(result[PasswordRuleType.uppercase], isTrue);
+      expect(result[PasswordRuleType.lowercase], isTrue);
+      expect(unicode.validate('Ωω')[PasswordRuleType.uppercase], isTrue);
+      expect(unicode.validate('123')[PasswordRuleType.lowercase], isFalse);
+    });
+
     test('form_field_validator', () {
       expect(validator.formFieldValidator('Senha123!'), isNull);
       expect(

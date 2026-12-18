@@ -26,6 +26,7 @@ class PasswordValidator {
     this.checkOnlyNumbers = false,
     this.minCharacters = 8,
     this.specialCharactersRegex,
+    this.unicodeLetters = false,
   });
 
   /// Verifica comprimento mínimo.
@@ -53,6 +54,14 @@ class PasswordValidator {
   /// [defaultSpecialCharactersRegex].
   final RegExp? specialCharactersRegex;
 
+  /// Reconhece letras acentuadas e de outros alfabetos (como `É`, `ç`, `Ω`)
+  /// nas regras de maiúscula e minúscula.
+  ///
+  /// Default false: apenas `A-Z` e `a-z`, como na linha 2.x.
+  ///
+  /// Since 2.2.0
+  final bool unicodeLetters;
+
   /// Regex padrão de caracteres especiais: `!@#$%^&*(),.?":{}|<>`.
   static final RegExp defaultSpecialCharactersRegex = RegExp(
     r'[!@#$%^&*(),.?":{}|<>]',
@@ -62,18 +71,22 @@ class PasswordValidator {
   static final RegExp _upper = RegExp(r'[A-Z]');
   static final RegExp _lower = RegExp(r'[a-z]');
   static final RegExp _onlyDigits = RegExp(r'^\d+$');
+  static final RegExp _unicodeUpper = RegExp(r'\p{Lu}', unicode: true);
+  static final RegExp _unicodeLower = RegExp(r'\p{Ll}', unicode: true);
 
   /// Avalia [password] contra as regras habilitadas.
   PasswordValidationResult validate(String password) {
     final special = specialCharactersRegex ?? defaultSpecialCharactersRegex;
+    final upper = unicodeLetters ? _unicodeUpper : _upper;
+    final lower = unicodeLetters ? _unicodeLower : _lower;
     return PasswordValidationResult._({
       if (checkMinCharacters)
         PasswordRuleType.minCharacters: password.length >= minCharacters,
       if (checkSpecialCharacter)
         PasswordRuleType.specialCharacter: special.hasMatch(password),
       if (checkNumber) PasswordRuleType.number: _digit.hasMatch(password),
-      if (checkUppercase) PasswordRuleType.uppercase: _upper.hasMatch(password),
-      if (checkLowercase) PasswordRuleType.lowercase: _lower.hasMatch(password),
+      if (checkUppercase) PasswordRuleType.uppercase: upper.hasMatch(password),
+      if (checkLowercase) PasswordRuleType.lowercase: lower.hasMatch(password),
       if (checkOnlyNumbers)
         PasswordRuleType.notOnlyNumbers:
             password.isEmpty || !_onlyDigits.hasMatch(password),
@@ -111,6 +124,7 @@ class PasswordValidator {
       other.checkLowercase == checkLowercase &&
       other.checkOnlyNumbers == checkOnlyNumbers &&
       other.minCharacters == minCharacters &&
+      other.unicodeLetters == unicodeLetters &&
       _sameRegex(other.specialCharactersRegex, specialCharactersRegex);
 
   @override
@@ -122,6 +136,7 @@ class PasswordValidator {
     checkLowercase,
     checkOnlyNumbers,
     minCharacters,
+    unicodeLetters,
     specialCharactersRegex?.pattern,
   );
 

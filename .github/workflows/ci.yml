@@ -33,7 +33,14 @@ jobs:
       - name: Analyze package
         run: flutter analyze
       - name: Test package
-        run: flutter test
+        run: flutter test --coverage
+      - name: Check coverage (minimum 90%)
+        run: |
+          awk -F: '/^LF:/{lf+=$2} /^LH:/{lh+=$2} END{
+            pct = 100 * lh / lf
+            printf "Line coverage: %.1f%% (%d/%d)\n", pct, lh, lf
+            if (pct < 90) { print "Coverage below 90%"; exit 1 }
+          }' coverage/lcov.info
       - name: Resolve example dependencies
         working-directory: example
         run: flutter pub get

@@ -32,3 +32,6 @@ build/
 
 # agent-spec temporary retry memory
 docs/specs/**/_run/tmp/
+
+# Cobertura de testes
+coverage/

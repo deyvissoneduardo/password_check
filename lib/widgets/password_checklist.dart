@@ -166,9 +166,15 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
   bool _isOnlyNumbers = false;
   bool? _lastIsValid;
 
-  RegExp get _specialRegex =>
-      widget.specialCharactersRegex ??
-      RegExp(PasswordChecklist._defaultSpecialRegex);
+  static final RegExp _defaultSpecial = RegExp(
+    PasswordChecklist._defaultSpecialRegex,
+  );
+  static final RegExp _digit = RegExp(r'\d');
+  static final RegExp _upper = RegExp(r'[A-Z]');
+  static final RegExp _lower = RegExp(r'[a-z]');
+  static final RegExp _onlyDigits = RegExp(r'^\d+$');
+
+  RegExp get _specialRegex => widget.specialCharactersRegex ?? _defaultSpecial;
 
   @override
   void initState() {
@@ -209,15 +215,13 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
         widget.checkEightCharacters && password.length >= widget.minCharacters;
     _hasSpecialCharacter =
         widget.checkSpecialCharacter && _specialRegex.hasMatch(password);
-    _hasNumber = widget.checkNumber && RegExp(r'\d').hasMatch(password);
-    _hasUppercase =
-        widget.checkUppercase && RegExp(r'[A-Z]').hasMatch(password);
-    _hasLowercase =
-        widget.checkLowercase && RegExp(r'[a-z]').hasMatch(password);
+    _hasNumber = widget.checkNumber && _digit.hasMatch(password);
+    _hasUppercase = widget.checkUppercase && _upper.hasMatch(password);
+    _hasLowercase = widget.checkLowercase && _lower.hasMatch(password);
     _isOnlyNumbers =
         widget.checkOnlyNumbers &&
         password.isNotEmpty &&
-        RegExp(r'^\d+$').hasMatch(password);
+        _onlyDigits.hasMatch(password);
 
     final checks = <bool>[
       if (widget.checkEightCharacters) _hasMinCharacters,

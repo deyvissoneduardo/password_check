@@ -80,6 +80,13 @@ class PasswordChecklist extends StatefulWidget {
   /// Default: `colorScheme.onSurfaceVariant` do tema. Since 2.2.0
   final Color? neutralColor;
 
+  /// Duração da transição de ícone e texto quando uma regra muda de estado.
+  ///
+  /// Se null (default), não há animação, como na linha 2.x. A animação é
+  /// desligada quando o sistema pede menos movimento
+  /// (`MediaQuery.disableAnimations`). Since 2.2.0
+  final Duration? animationDuration;
+
   /// Cor quando a regra está satisfeita. Default: Colors.green.
   final Color? validColor;
 
@@ -167,6 +174,7 @@ class PasswordChecklist extends StatefulWidget {
     this.useThemeColors = false,
     this.neutralWhenEmpty = false,
     this.neutralColor,
+    this.animationDuration,
     this.validColor,
     this.invalidColor,
     this.eightCharactersMessage,
@@ -423,12 +431,39 @@ class _PasswordChecklistState extends State<PasswordChecklist> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ExcludeSemantics(child: icon),
+            ExcludeSemantics(child: _animateIcon(icon, config.isValid, color)),
             const SizedBox(width: 8),
-            Expanded(child: Text(config.message, style: textStyle)),
+            Expanded(child: _animateText(config.message, textStyle)),
           ],
         ),
       ),
+    );
+  }
+
+  Duration? get _effectiveAnimationDuration {
+    final duration = widget.animationDuration;
+    if (duration == null || MediaQuery.disableAnimationsOf(context)) {
+      return null;
+    }
+    return duration;
+  }
+
+  Widget _animateIcon(Widget icon, bool isValid, Color color) {
+    final duration = _effectiveAnimationDuration;
+    if (duration == null) return icon;
+    return AnimatedSwitcher(
+      duration: duration,
+      child: KeyedSubtree(key: ValueKey((isValid, color)), child: icon),
+    );
+  }
+
+  Widget _animateText(String message, TextStyle style) {
+    final duration = _effectiveAnimationDuration;
+    if (duration == null) return Text(message, style: style);
+    return AnimatedDefaultTextStyle(
+      duration: duration,
+      style: DefaultTextStyle.of(context).style.merge(style),
+      child: Text(message),
     );
   }
 

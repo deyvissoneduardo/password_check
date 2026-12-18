@@ -721,6 +721,67 @@ void main() {
       );
     });
 
+    group('animationDuration', () {
+      Future<void> pumpAnimated(
+        WidgetTester tester, {
+        bool disableAnimations = false,
+      }) {
+        return tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: disableAnimations),
+              child: Scaffold(
+                body: PasswordChecklist(
+                  controller: controller,
+                  onValidationChanged: (_) {},
+                  checkEightCharacters: false,
+                  checkSpecialCharacter: false,
+                  checkUppercase: false,
+                  checkLowercase: false,
+                  animationDuration: const Duration(milliseconds: 200),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      Color? textColor(WidgetTester tester) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(PasswordChecklistMessages.number),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style
+          ?.color;
+
+      testWidgets('anima_transicao', (tester) async {
+        await pumpAnimated(tester);
+        expect(textColor(tester), Colors.red);
+
+        controller.text = '1';
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(Checkbox), findsNWidgets(2));
+        expect(textColor(tester), isNot(Colors.green));
+
+        await tester.pumpAndSettle();
+        expect(find.byType(Checkbox), findsOneWidget);
+        expect(textColor(tester), Colors.green);
+      });
+
+      testWidgets('respeita_disableAnimations', (tester) async {
+        await pumpAnimated(tester, disableAnimations: true);
+
+        controller.text = '1';
+        await tester.pump();
+        expect(find.byType(Checkbox), findsOneWidget);
+        expect(textColor(tester), Colors.green);
+      });
+    });
+
     testWidgets('preserva_defaults_2x_em_qualquer_tema', (tester) async {
       controller.text = 'senha1';
 
